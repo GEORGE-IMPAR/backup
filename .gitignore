@@ -1,13 +1,14 @@
-# Ignorar prints de testes
-prints/
+# Ignorar Chrome inteiro
+chrome-win64/
+ChromeProfile/
 
-# Ignorar arquivos temporários do Python
+# Ignorar arquivos temporários
+*.tmp
+~*
+
+# Ignorar caches do Python
 __pycache__/
 *.pyc
 
-# Ignorar arquivos de lote do Windows
+# Ignorar arquivos de lote (bats)
 *.bat
-
-# Ignorar backups temporários
-*~
-*.tmp
