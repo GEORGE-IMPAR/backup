@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP IMPAR</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUh..."> <!-- favicon inline -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 flex flex-col min-h-screen">
+
+  <!-- Header fixo com degradê -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-600 p-4 flex items-center justify-between shadow-lg sticky top-0 z-50">
+    <div class="flex items-center gap-4">
+      <button id="menuToggle" class="md:hidden text-blue-200 text-2xl">☰</button>
+      <!-- Logo embutido em Base64 -->
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOkAAABiCAIAAAA6ImOvAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAIOBSURBVHhe7f0FdBzJsi4Kv/Wv9dY959zZA2aL1cwkZiaDzMzMzAwyMzMzM1uMzepWo5iZWd0t+COrWhrZ45k9..." 
+           alt="Logo IMPAR" 
+           class="h-10 md:h-12 w-auto object-contain">
+      <h1 class="text-lg md:text-2xl font-bold text-white drop-shadow-lg">ERP IMPAR</h1>
+    </div>
+    <div class="text-xs md:text-sm text-gray-200 font-medium">
+      Usuário: George Peterson Ramos
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-gray-800 shadow-lg hidden md:flex md:flex-col md:static fixed h-screen z-40">
+      <nav id="menu" class="p-4 space-y-2 flex-1">
+        <button data-section="materias" class="w-full text-left p-3 rounded-lg hover:bg-blue-700 bg-blue-600 font-medium text-white">📚 Matérias</button>
+        <button data-section="clientes" class="w-full text-left p-3 rounded-lg hover:bg-blue-700 text-gray-300">👤 Clientes</button>
+        <button data-section="contratos" class="w-full text-left p-3 rounded-lg hover:bg-blue-700 text-gray-300">🧾 Contratos</button>
+        <button data-section="config" class="w-full text-left p-3 rounded-lg hover:bg-blue-700 text-gray-300">⚙️ Configurações</button>
+      </nav>
+      <div class="p-4 border-t border-gray-700 text-sm text-gray-400">
+        © 2025 IMPAR
+      </div>
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main id="mainContent" class="flex-1 p-6 overflow-y-auto md:ml-64">
+      <!-- Header de Abas -->
+      <div id="tabs" class="flex gap-4 border-b border-gray-700 mb-6 hidden"></div>
+      <!-- Conteúdo dinâmico -->
+      <div id="content" class="space-y-6"></div>
+    </main>
+  </div>
+
+  <script>
+    const content = document.getElementById("content");
+    const tabs = document.getElementById("tabs");
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+
+    // Alternar sidebar no celular
+    menuToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("hidden");
+    });
+
+    const sections = {
+      materias: {
+        tabs: ["Lista", "Relatórios", "Estatísticas"],
+        contents: {
+          Lista: `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">📚 Lista de Matérias</h2>
+            <div class="overflow-x-auto bg-gray-800 shadow rounded-2xl">
+              <table class="w-full text-sm border-collapse text-gray-200">
+                <thead class="bg-gray-700 text-gray-300">
+                  <tr><th class="p-3 border border-gray-600">Matéria</th><th class="p-3 border border-gray-600">Cliente</th><th class="p-3 border border-gray-600">Data</th><th class="p-3 border border-gray-600">Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="hover:bg-gray-700">
+                    <td class="p-3 border border-gray-600">Revisão Contrato</td>
+                    <td class="p-3 border border-gray-600">Cliente A</td>
+                    <td class="p-3 border border-gray-600">29/07/2025</td>
+                    <td class="p-3 border border-gray-600">
+                      <span class="px-2 py-1 bg-yellow-500 text-black text-xs rounded-lg">Pendente</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          Relatórios: `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">📑 Relatórios</h2>
+            <div class="bg-gray-800 shadow rounded-xl p-6">
+              <p class="text-gray-300">Aqui você poderá gerar relatórios detalhados das matérias.</p>
+            </div>
+          `,
+          Estatísticas: `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">📈 Estatísticas</h2>
+            <div class="bg-gray-800 shadow rounded-xl p-6">
+              <p class="text-gray-300">Gráficos e métricas de desempenho aparecerão aqui.</p>
+            </div>
+          `
+        }
+      },
+      clientes: {
+        tabs: ["Cadastro", "Lista"],
+        contents: {
+          Cadastro: `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">👤 Cadastro de Clientes</h2>
+            <div class="bg-gray-800 shadow rounded-xl p-6">
+              <form class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" placeholder="Nome do Cliente" class="border border-gray-600 bg-gray-700 p-2 rounded-lg text-white">
+                <input type="email" placeholder="Email" class="border border-gray-600 bg-gray-700 p-2 rounded-lg text-white">
+                <input type="text" placeholder="Telefone" class="border border-gray-600 bg-gray-700 p-2 rounded-lg text-white">
+                <input type="text" placeholder="Empresa" class="border border-gray-600 bg-gray-700 p-2 rounded-lg text-white">
+                <button class="col-span-1 md:col-span-2 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Salvar Cliente</button>
+              </form>
+            </div>
+          `,
+          Lista: `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">📋 Lista de Clientes</h2>
+            <div class="bg-gray-800 shadow rounded-xl p-6">
+              <ul class="list-disc pl-6 text-gray-300">
+                <li>Cliente A - cliente@empresa.com</li>
+                <li>Cliente B - beling@empresa.com</li>
+              </ul>
+            </div>
+          `
+        }
+      },
+      contratos: {
+        tabs: ["Visão Geral"],
+        contents: {
+          "Visão Geral": `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">🧾 Gestão de Contratos</h2>
+            <div class="bg-gray-800 shadow rounded-xl p-6">
+              <p class="text-gray-300">Gerencie contratos, anexos e prazos aqui.</p>
+            </div>
+          `
+        }
+      },
+      config: {
+        tabs: ["Preferências"],
+        contents: {
+          Preferências: `
+            <h2 class="text-2xl font-bold text-blue-400 mb-4">⚙️ Configurações</h2>
+            <div class="bg-gray-800 shadow rounded-xl p-6 space-y-4">
+              <label class="flex items-center gap-2"><input type="checkbox"> <span class="text-gray-300">Ativar notificações</span></label>
+              <label class="flex items-center gap-2"><input type="checkbox" checked> <span class="text-gray-300">Tema escuro</span></label>
+              <button class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Sair do Sistema</button>
+            </div>
+          `
+        }
+      }
+    };
+
+    // Função para carregar seção
+    function loadSection(sectionKey) {
+      const section = sections[sectionKey];
+      tabs.innerHTML = "";
+      tabs.classList.remove("hidden");
+
+      Object.keys(section.contents).forEach((tabName, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = tabName;
+        btn.className = "py-2 px-4 border-b-2 transition hover:text-blue-400 text-gray-300";
+        if (i === 0) {
+          btn.classList.add("border-blue-500", "text-blue-400", "font-semibold");
+          content.innerHTML = section.contents[tabName];
+        }
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("border-blue-500", "text-blue-400", "font-semibold"));
+          btn.classList.add("border-blue-500", "text-blue-400", "font-semibold");
+          content.innerHTML = section.contents[tabName];
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    // Carregar inicial
+    loadSection("materias");
+
+    document.querySelectorAll("#menu button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        loadSection(btn.dataset.section);
+        if (window.innerWidth < 768) sidebar.classList.add("hidden"); // fecha menu no mobile
+      });
+    });
+  </script>
+</body>
+</html>

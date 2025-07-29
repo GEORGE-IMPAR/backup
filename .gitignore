@@ -1,0 +1,13 @@
+# Ignorar prints de testes
+prints/
+
+# Ignorar arquivos temporários do Python
+__pycache__/
+*.pyc
+
+# Ignorar arquivos de lote do Windows
+*.bat
+
+# Ignorar backups temporários
+*~
+*.tmp

@@ -1,0 +1,18 @@
+2025/07/24-06:25:35.643 4480 Reusing MANIFEST C:\IMPAR\ChromeProfile\Default\Local Storage\leveldb/MANIFEST-000001
+2025/07/24-06:25:35.661 4480 Recovering log #3
+2025/07/24-06:25:35.870 4480 Reusing old log C:\IMPAR\ChromeProfile\Default\Local Storage\leveldb/000003.log 
+2025/07/24-06:26:19.051 4480 Level-0 table #5: started
+2025/07/24-06:26:19.107 4480 Level-0 table #5: 77999 bytes OK
+2025/07/24-06:26:19.110 4480 Delete type=0 #3
+2025/07/24-06:43:12.377 4480 Level-0 table #7: started
+2025/07/24-06:43:12.383 4480 Level-0 table #7: 18839 bytes OK
+2025/07/24-06:43:12.385 4480 Delete type=0 #4
+2025/07/24-07:33:04.968 11d8 Level-0 table #9: started
+2025/07/24-07:33:04.973 11d8 Level-0 table #9: 16201 bytes OK
+2025/07/24-07:33:04.977 11d8 Delete type=0 #6
+2025/07/24-07:52:15.079 11d8 Level-0 table #11: started
+2025/07/24-07:52:15.158 11d8 Level-0 table #11: 15923 bytes OK
+2025/07/24-07:52:15.173 11d8 Delete type=0 #8
+2025/07/24-08:11:12.364 4480 Level-0 table #13: started
+2025/07/24-08:11:12.370 4480 Level-0 table #13: 18827 bytes OK
+2025/07/24-08:11:12.372 4480 Delete type=0 #10

@@ -1,0 +1,6 @@
+2025/07/28-17:22:33.559 4420 Reusing MANIFEST C:\IMPAR\ChromeProfile\Profile 1\Local Storage\leveldb/MANIFEST-000001
+2025/07/28-17:22:33.573 4420 Recovering log #167
+2025/07/28-17:22:33.593 4420 Reusing old log C:\IMPAR\ChromeProfile\Profile 1\Local Storage\leveldb/000167.log 
+2025/07/28-17:45:31.855 4420 Level-0 table #171: started
+2025/07/28-17:45:31.859 4420 Level-0 table #171: 15070 bytes OK
+2025/07/28-17:45:31.924 4420 Delete type=0 #167
