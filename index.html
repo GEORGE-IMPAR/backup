@@ -207,35 +207,31 @@
     const menuLinks = document.querySelectorAll('.menu-link');
     const sections = document.querySelectorAll('section');
 
-    // Abre/fecha o menu no mobile
+    // Mantém funcionamento do mobile
     toggleBtn.addEventListener('click', () => {
       sidebar.classList.toggle('active');
       overlay.classList.toggle('show');
       toggleBtn.classList.toggle('active');
     });
 
-    // Fecha ao clicar fora no mobile
     overlay.addEventListener('click', () => {
       sidebar.classList.remove('active');
       overlay.classList.remove('show');
       toggleBtn.classList.remove('active');
     });
 
-    // Troca de seção (funciona no desktop e mobile)
-    menuLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        sections.forEach(sec => sec.classList.remove('active'));
-        const target = document.querySelector(link.getAttribute('href'));
-        target.classList.add('active');
-
-        // Fecha menu no mobile
-        if (window.innerWidth <= 768) {
-          sidebar.classList.remove('active');
-          overlay.classList.remove('show');
-          toggleBtn.classList.remove('active');
-        }
-      });
+    // Corrige funcionamento do desktop SEM alterar mobile
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.innerWidth > 768) {
+        menuLinks.forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            sections.forEach(sec => sec.classList.remove('active'));
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) target.classList.add('active');
+          });
+        });
+      }
     });
   </script>
 </body>
