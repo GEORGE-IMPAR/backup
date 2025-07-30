@@ -9,33 +9,46 @@
   <h2>Login - ERP Impar</h2>
   <form id="loginForm">
     <label>Email:</label><br>
-    <input type="email" id="email" required><br><br>
+    <input type="email" id="email" list="usuariosList" required>
+    <datalist id="usuariosList"></datalist><br><br>
+
     <label>Senha:</label><br>
     <input type="password" id="senha" required><br><br>
+
     <button type="submit">Entrar</button>
   </form>
   <p id="msgErro" style="color:red;"></p>
 
   <script>
-    async function loadUsuarios() {
-      const response = await fetch(window.location.origin + "/usuarios.json");
-      return await response.json();
-    }
+  async function carregarUsuarios() {
+    const usuarios = await fetch(window.location.origin + "/usuarios.json").then(r => r.json());
+    const datalist = document.getElementById("usuariosList");
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value;
-      const senha = document.getElementById("senha").value;
-      const usuarios = await loadUsuarios();
-
-      const usuario = usuarios.find(u => u.Email === email && u.Senha === senha);
-      if (usuario) {
-        localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
-        window.location.href = "solicitacao.html";
-      } else {
-        document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
-      }
+    usuarios.forEach(u => {
+      const opt = document.createElement("option");
+      opt.value = u.Email;
+      datalist.appendChild(opt);
     });
+
+    return usuarios;
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const emailDigitado = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+    const usuarios = await carregarUsuarios();
+
+    const usuario = usuarios.find(u => u.Email === emailDigitado && u.Senha === senha);
+    if (usuario) {
+      localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+      window.location.href = "solicitacao.html";
+    } else {
+      document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
+    }
+  });
+
+  carregarUsuarios();
   </script>
 </body>
 </html>
