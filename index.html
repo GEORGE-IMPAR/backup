@@ -9,38 +9,8 @@
     body {
       background-color: #0f172a;
       color: white;
+      margin: 0;
       overflow-x: hidden;
-    }
-    .sidebar {
-      min-height: 100vh;
-      background-color: #1e293b;
-      transition: transform 0.3s ease-in-out;
-      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.6);
-    }
-    .sidebar a {
-      color: white;
-      text-decoration: none;
-      display: block;
-      padding: 12px 16px;
-      font-size: 1rem;
-      position: relative;
-    }
-    .sidebar a:hover {
-      background-color: #334155;
-    }
-    .sidebar a.active {
-      background-color: #334155;
-      font-weight: bold;
-    }
-    .sidebar a.active::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 5px;
-      background: #3b82f6;
-      border-radius: 0 3px 3px 0;
     }
     .navbar {
       background: linear-gradient(90deg, #1d4ed8, #3b82f6);
@@ -49,8 +19,32 @@
     .navbar-brand img {
       height: 45px;
     }
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 56px); /* altura total menos navbar */
+    }
+    .sidebar {
+      width: 240px;
+      background-color: #1e293b;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: block;
+      padding: 12px 16px;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      background-color: #334155;
+      font-weight: bold;
+    }
+    .content {
+      flex: 1;
+      padding: 20px;
+    }
 
-    /* Botão hambúrguer */
+    /* Mobile */
     .hamburger {
       width: 30px;
       height: 22px;
@@ -70,45 +64,24 @@
     .hamburger span:nth-child(1) { top: 0; }
     .hamburger span:nth-child(2) { top: 9px; }
     .hamburger span:nth-child(3) { top: 18px; }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg); top: 9px; }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg); top: 9px; }
 
-    .hamburger.active span:nth-child(1) {
-      transform: rotate(45deg);
-      top: 9px;
-    }
-    .hamburger.active span:nth-child(2) {
-      opacity: 0;
-    }
-    .hamburger.active span:nth-child(3) {
-      transform: rotate(-45deg);
-      top: 9px;
-    }
-
-    /* Seções com fade */
-    section {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-      display: none;
-      min-height: calc(100vh - 80px); /* corrige posição no desktop */
-    }
-    section.active {
-      opacity: 1;
-      transform: translateY(0);
-      display: block;
-    }
-
-    /* Responsivo */
     @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
       .sidebar {
         position: fixed;
         top: 56px;
-        left: 0;
-        width: 220px;
+        left: -250px;
+        height: calc(100% - 56px);
         z-index: 1200;
-        transform: translateX(-250px);
+        transition: transform 0.3s ease-in-out;
       }
       .sidebar.active {
-        transform: translateX(0);
+        transform: translateX(250px);
       }
       .overlay {
         display: none;
@@ -122,11 +95,6 @@
       }
       .overlay.show {
         display: block;
-        animation: fadeIn 0.3s;
-      }
-      @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
       }
       #user-info-mobile {
         display: block !important;
@@ -138,15 +106,20 @@
         border-radius: 6px;
       }
     }
+
+    section {
+      display: none;
+    }
+    section.active {
+      display: block;
+    }
   </style>
 </head>
 <body>
   <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark px-3">
     <div class="d-lg-none me-3 hamburger" id="menu-toggle">
-      <span></span>
-      <span></span>
-      <span></span>
+      <span></span><span></span><span></span>
     </div>
     <a class="navbar-brand d-flex align-items-center" href="#">
       <img src="logo-impar.png" alt="Logo IMPAR">
@@ -165,54 +138,53 @@
   <!-- Overlay no celular -->
   <div class="overlay" id="overlay"></div>
 
-  <div class="container-fluid">
-    <div class="row">
-      <!-- Sidebar -->
-      <div class="col-lg-2 sidebar d-lg-block" id="sidebar">
-        <a href="#materias" class="menu-link active">📘 Matérias</a>
-        <a href="#clientes" class="menu-link">👥 Clientes</a>
-        <a href="#contratos" class="menu-link">📑 Contratos</a>
-        <a href="#configuracoes" class="menu-link">⚙️ Configurações</a>
-      </div>
+  <!-- Layout Desktop -->
+  <div class="layout">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <a href="#materias" class="menu-link active">📘 Matérias</a>
+      <a href="#clientes" class="menu-link">👥 Clientes</a>
+      <a href="#contratos" class="menu-link">📑 Contratos</a>
+      <a href="#configuracoes" class="menu-link">⚙️ Configurações</a>
+    </div>
 
-      <!-- Conteúdo -->
-      <div class="col-lg-10 offset-lg-2 p-4">
-        <section id="materias" class="active">
-          <h3>📘 Matérias</h3>
-          <p>Conteúdo das matérias aqui.</p>
-        </section>
+    <!-- Conteúdo -->
+    <div class="content" id="main-content">
+      <section id="materias" class="active">
+        <h3>📘 Matérias</h3>
+        <p>Conteúdo das matérias aqui.</p>
+      </section>
 
-        <section id="clientes">
-          <h3>👥 Cadastro de Clientes</h3>
-          <form>
-            <div class="mb-3">
-              <input type="text" class="form-control bg-dark text-white" placeholder="Nome do Cliente">
-            </div>
-            <div class="mb-3">
-              <input type="email" class="form-control bg-dark text-white" placeholder="Email">
-            </div>
-            <div class="mb-3">
-              <input type="tel" class="form-control bg-dark text-white" placeholder="Telefone">
-            </div>
-            <div class="mb-3">
-              <input type="text" class="form-control bg-dark text-white" placeholder="Empresa">
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Salvar Cliente</button>
-          </form>
-        </section>
+      <section id="clientes">
+        <h3>👥 Cadastro de Clientes</h3>
+        <form>
+          <div class="mb-3">
+            <input type="text" class="form-control bg-dark text-white" placeholder="Nome do Cliente">
+          </div>
+          <div class="mb-3">
+            <input type="email" class="form-control bg-dark text-white" placeholder="Email">
+          </div>
+          <div class="mb-3">
+            <input type="tel" class="form-control bg-dark text-white" placeholder="Telefone">
+          </div>
+          <div class="mb-3">
+            <input type="text" class="form-control bg-dark text-white" placeholder="Empresa">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Salvar Cliente</button>
+        </form>
+      </section>
 
-        <section id="contratos">
-          <h3>📑 Contratos</h3>
-          <p>Área para gerenciar contratos.</p>
-        </section>
+      <section id="contratos">
+        <h3>📑 Contratos</h3>
+        <p>Área para gerenciar contratos.</p>
+      </section>
 
-        <section id="configuracoes">
-          <h3>⚙️ Configurações</h3>
-          <label><input type="checkbox"> Ativar notificações</label><br>
-          <label><input type="checkbox" checked> Tema escuro</label><br>
-          <button class="btn btn-danger mt-3">Sair do Sistema</button>
-        </section>
-      </div>
+      <section id="configuracoes">
+        <h3>⚙️ Configurações</h3>
+        <label><input type="checkbox"> Ativar notificações</label><br>
+        <label><input type="checkbox" checked> Tema escuro</label><br>
+        <button class="btn btn-danger mt-3">Sair do Sistema</button>
+      </section>
     </div>
   </div>
 
@@ -224,35 +196,31 @@
       const menuLinks = document.querySelectorAll('.menu-link');
       const sections = document.querySelectorAll('section');
 
-      // Mobile: abre/fecha menu
       toggleBtn.addEventListener('click', () => {
         sidebar.classList.toggle('active');
         overlay.classList.toggle('show');
         toggleBtn.classList.toggle('active');
       });
 
-      // Mobile: fecha ao clicar fora
       overlay.addEventListener('click', () => {
         sidebar.classList.remove('active');
         overlay.classList.remove('show');
         toggleBtn.classList.remove('active');
       });
 
-      // Desktop e Mobile: troca de seções
       menuLinks.forEach(link => {
         link.addEventListener('click', (e) => {
           e.preventDefault();
-
-          // Remove active de todas as seções e links
           sections.forEach(sec => sec.classList.remove('active'));
           menuLinks.forEach(lnk => lnk.classList.remove('active'));
 
-          // Ativa a seção e o link clicado
           const target = document.querySelector(link.getAttribute('href'));
-          if (target) target.classList.add('active');
-          link.classList.add('active');
+          if (target) {
+            target.classList.add('active');
+            link.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
 
-          // Fecha menu só no mobile
           if (window.innerWidth <= 768) {
             sidebar.classList.remove('active');
             overlay.classList.remove('show');
