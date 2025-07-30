@@ -89,6 +89,7 @@
       transform: translateY(20px);
       transition: opacity 0.5s ease, transform 0.5s ease;
       display: none;
+      min-height: calc(100vh - 80px); /* corrige posição no desktop */
     }
     section.active {
       opacity: 1;
@@ -237,23 +238,18 @@
         toggleBtn.classList.remove('active');
       });
 
-      // Desktop + Mobile: troca de seções
+      // Desktop e Mobile: troca de seções
       menuLinks.forEach(link => {
         link.addEventListener('click', (e) => {
           e.preventDefault();
 
-          // Esconde seção atual
-          const current = document.querySelector('section.active');
-          if (current) current.classList.remove('active');
-
-          // Mostra a seção clicada
-          const target = document.querySelector(link.getAttribute('href'));
-          if (target) {
-            setTimeout(() => target.classList.add('active'), 100);
-          }
-
-          // Atualiza destaque no menu
+          // Remove active de todas as seções e links
+          sections.forEach(sec => sec.classList.remove('active'));
           menuLinks.forEach(lnk => lnk.classList.remove('active'));
+
+          // Ativa a seção e o link clicado
+          const target = document.querySelector(link.getAttribute('href'));
+          if (target) target.classList.add('active');
           link.classList.add('active');
 
           // Fecha menu só no mobile
