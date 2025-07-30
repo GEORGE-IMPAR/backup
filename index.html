@@ -35,7 +35,7 @@
       height: 45px;
     }
 
-    /* Botão hambúrguer animado */
+    /* Botão hambúrguer */
     .hamburger {
       width: 30px;
       height: 22px;
@@ -68,16 +68,31 @@
       top: 9px;
     }
 
+    /* Seções com fade */
+    section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      display: none;
+    }
+    section.active {
+      opacity: 1;
+      transform: translateY(0);
+      display: block;
+    }
+
+    /* Responsivo */
     @media (max-width: 768px) {
       .sidebar {
         position: fixed;
         top: 56px;
-        left: -250px;
+        left: 0;
         width: 220px;
         z-index: 1200;
+        transform: translateX(-250px);
       }
       .sidebar.active {
-        transform: translateX(250px);
+        transform: translateX(0);
       }
       .overlay {
         display: none;
@@ -97,6 +112,12 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      #user-info-mobile {
+        display: block !important;
+        text-align: center;
+        margin-top: 10px;
+        font-size: 0.9rem;
+      }
     }
   </style>
 </head>
@@ -112,10 +133,15 @@
       <img src="logo-impar.png" alt="Logo IMPAR">
       <span class="ms-2 fw-bold">ERP IMPAR</span>
     </a>
-    <div class="ms-auto text-white fw-semibold" id="user-info">
+    <div class="ms-auto text-white fw-semibold d-none d-lg-block" id="user-info">
       Usuário: George Peterson Ramos
     </div>
   </nav>
+
+  <!-- Usuário visível no celular -->
+  <div id="user-info-mobile" class="text-white fw-semibold d-lg-none">
+    Usuário: George Peterson Ramos
+  </div>
 
   <!-- Overlay no celular -->
   <div class="overlay" id="overlay"></div>
@@ -124,30 +150,49 @@
     <div class="row">
       <!-- Sidebar -->
       <div class="col-lg-2 sidebar d-lg-block" id="sidebar">
-        <a href="#materias">📘 Matérias</a>
-        <a href="#clientes">👥 Clientes</a>
-        <a href="#contratos">📑 Contratos</a>
-        <a href="#configuracoes">⚙️ Configurações</a>
+        <a href="#materias" class="menu-link">📘 Matérias</a>
+        <a href="#clientes" class="menu-link">👥 Clientes</a>
+        <a href="#contratos" class="menu-link">📑 Contratos</a>
+        <a href="#configuracoes" class="menu-link">⚙️ Configurações</a>
       </div>
 
       <!-- Conteúdo -->
       <div class="col-lg-10 offset-lg-2 p-4">
-        <h3>📋 Cadastro de Clientes</h3>
-        <form>
-          <div class="mb-3">
-            <input type="text" class="form-control bg-dark text-white" placeholder="Nome do Cliente">
-          </div>
-          <div class="mb-3">
-            <input type="email" class="form-control bg-dark text-white" placeholder="Email">
-          </div>
-          <div class="mb-3">
-            <input type="tel" class="form-control bg-dark text-white" placeholder="Telefone">
-          </div>
-          <div class="mb-3">
-            <input type="text" class="form-control bg-dark text-white" placeholder="Empresa">
-          </div>
-          <button type="submit" class="btn btn-primary w-100">Salvar Cliente</button>
-        </form>
+        <section id="materias" class="active">
+          <h3>📘 Matérias</h3>
+          <p>Conteúdo das matérias aqui.</p>
+        </section>
+
+        <section id="clientes">
+          <h3>👥 Cadastro de Clientes</h3>
+          <form>
+            <div class="mb-3">
+              <input type="text" class="form-control bg-dark text-white" placeholder="Nome do Cliente">
+            </div>
+            <div class="mb-3">
+              <input type="email" class="form-control bg-dark text-white" placeholder="Email">
+            </div>
+            <div class="mb-3">
+              <input type="tel" class="form-control bg-dark text-white" placeholder="Telefone">
+            </div>
+            <div class="mb-3">
+              <input type="text" class="form-control bg-dark text-white" placeholder="Empresa">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Salvar Cliente</button>
+          </form>
+        </section>
+
+        <section id="contratos">
+          <h3>📑 Contratos</h3>
+          <p>Área para gerenciar contratos.</p>
+        </section>
+
+        <section id="configuracoes">
+          <h3>⚙️ Configurações</h3>
+          <label><input type="checkbox"> Ativar notificações</label><br>
+          <label><input type="checkbox" checked> Tema escuro</label><br>
+          <button class="btn btn-danger mt-3">Sair do Sistema</button>
+        </section>
       </div>
     </div>
   </div>
@@ -156,17 +201,38 @@
     const toggleBtn = document.getElementById('menu-toggle');
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('overlay');
+    const menuLinks = document.querySelectorAll('.menu-link');
+    const sections = document.querySelectorAll('section');
 
+    // Abre/fecha o menu
     toggleBtn.addEventListener('click', () => {
       sidebar.classList.toggle('active');
       overlay.classList.toggle('show');
       toggleBtn.classList.toggle('active');
     });
 
+    // Fecha ao clicar fora
     overlay.addEventListener('click', () => {
       sidebar.classList.remove('active');
       overlay.classList.remove('show');
       toggleBtn.classList.remove('active');
+    });
+
+    // Troca de seção com fade
+    menuLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Esconde todas as seções
+        sections.forEach(sec => sec.classList.remove('active'));
+        // Mostra a seção clicada
+        const target = document.querySelector(link.getAttribute('href'));
+        target.classList.add('active');
+
+        // Fecha menu no mobile
+        sidebar.classList.remove('active');
+        overlay.classList.remove('show');
+        toggleBtn.classList.remove('active');
+      });
     });
   </script>
 </body>
