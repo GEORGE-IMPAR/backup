@@ -18,7 +18,7 @@
 
   <script>
     async function loadUsuarios() {
-      const response = await fetch("usuarios.json");
+      const response = await fetch(window.location.origin + "/usuarios.json");
       return await response.json();
     }
 

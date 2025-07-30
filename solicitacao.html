@@ -1,14 +1,121 @@
-<script>
-  async function loadJSON(file) {
-    const url = window.location.origin + "/" + file;
-    console.log("Carregando:", url); // Debug no console
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Erro HTTP: " + response.status);
-      return await response.json();
-    } catch (err) {
-      console.error("Falha ao carregar", file, err);
-      return [];
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>ERP Impar - Solicitação de Materiais</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Solicitação de Materiais</h2>
+  <div id="usuarioInfo"></div>
+
+  <form id="solicitacaoForm">
+    <label>Obra:</label><br>
+    <select id="obraSelect" required></select><br><br>
+
+    <label>Material:</label><br>
+    <input type="text" id="material" list="materiaisList" required>
+    <datalist id="materiaisList"></datalist><br><br>
+
+    <label>Quantidade:</label><br>
+    <input type="number" id="quantidade" required><br><br>
+
+    <label>Data limite de entrega:</label><br>
+    <input type="date" id="dataLimite" required><br><br>
+
+    <label>Centro de Custo:</label><br>
+    <input type="text" id="centroCusto" readonly><br><br>
+
+    <label>Local de entrega:</label><br>
+    <input type="text" id="localEntrega" list="localEntregaList" required>
+    <datalist id="localEntregaList">
+      <option value="Impar">
+      <option value="Cliente">
+    </datalist><br><br>
+
+    <button type="submit">Gerar Prévia</button>
+    <button type="button" id="baixarWord">Baixar Relatório em Word</button>
+  </form>
+
+  <h3>Pré-visualização do Relatório</h3>
+  <div id="relatorio"></div>
+
+  <script>
+    async function loadJSON(file) {
+      const url = window.location.origin + "/" + file;
+      console.log("Carregando:", url);
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Erro HTTP: " + response.status);
+        return await response.json();
+      } catch (err) {
+        console.error("Falha ao carregar", file, err);
+        return [];
+      }
     }
-  }
-</script>
+
+    async function initForm() {
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario) {
+        window.location.href = "login.html";
+        return;
+      }
+      document.getElementById("usuarioInfo").innerText = `Logado como: ${usuario.Nome}`;
+
+      // Carregar obras
+      const obras = await loadJSON("obras.json");
+      console.log("Obras carregadas:", obras);
+      const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+      const obraSelect = document.getElementById("obraSelect");
+
+      obrasUsuario.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o.Obras;
+        opt.textContent = o.Obras;
+        opt.dataset.centro = o["Centro de Custo"];
+        obraSelect.appendChild(opt);
+      });
+
+      obraSelect.addEventListener("change", () => {
+        document.getElementById("centroCusto").value =
+          obraSelect.options[obraSelect.selectedIndex].dataset.centro;
+      });
+
+      // Carregar materiais em ordem alfabética
+      const materiais = await loadJSON("materiais.json");
+      console.log("Materiais carregados:", materiais);
+      materiais.sort((a, b) => a.MATERIAIS.localeCompare(b.MATERIAIS, 'pt-BR'));
+      const datalist = document.getElementById("materiaisList");
+      materiais.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.MATERIAIS;
+        datalist.appendChild(opt);
+      });
+    }
+
+    document.getElementById("solicitacaoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      const obra = document.getElementById("obraSelect").value;
+      const material = document.getElementById("material").value;
+      const quantidade = document.getElementById("quantidade").value;
+      const dataLimite = document.getElementById("dataLimite").value;
+      const centro = document.getElementById("centroCusto").value;
+      const localEntrega = document.getElementById("localEntrega").value;
+
+      document.getElementById("relatorio").innerHTML = `
+        <p><b>Solicitante:</b> ${usuario.Nome}</p>
+        <p><b>Obra:</b> ${obra}</p>
+        <p><b>Data do pedido:</b> ${new Date().toLocaleDateString()}</p>
+        <p><b>Data limite de entrega:</b> ${dataLimite}</p>
+        <p><b>Código Centro de Custo:</b> ${centro}</p>
+        <p><b>Local de entrega:</b> ${localEntrega}</p>
+        <p><b>Qtde:</b> ${quantidade}</p>
+        <p><b>Descrição do Material:</b> ${material}</p>
+      `;
+    });
+
+    initForm();
+  </script>
+</body>
+</html>
