@@ -115,6 +115,68 @@
       `;
     });
 
+    document.getElementById("baixarWord").addEventListener("click", gerarRelatorioWord);
+
+    function gerarRelatorioWord() {
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      const obra = document.getElementById("obraSelect").value;
+      const material = document.getElementById("material").value;
+      const quantidade = document.getElementById("quantidade").value;
+      const dataLimite = document.getElementById("dataLimite").value;
+      const centro = document.getElementById("centroCusto").value;
+      const localEntrega = document.getElementById("localEntrega").value;
+
+      if (!obra || !material || !quantidade || !dataLimite || !localEntrega) {
+        alert("Preencha todos os campos antes de baixar o relatório!");
+        return;
+      }
+
+      const agora = new Date();
+      const dataHoje = agora.toLocaleDateString().replace(/\//g, "-");
+      const dataHora = agora.toLocaleDateString() + " " + agora.toLocaleTimeString();
+
+      const chaveContador = `contadorSolicitacoes_${usuario.responsável}`;
+      let contador = localStorage.getItem(chaveContador);
+      contador = contador ? parseInt(contador) + 1 : 1;
+      localStorage.setItem(chaveContador, contador);
+      const numeroFormatado = contador.toString().padStart(3, "0");
+
+      const conteudo = `
+        <div style="text-align:center;">
+          <img src="logo.png" style="width:150px; margin-bottom:15px;" alt="Logo Impar">
+          <h2>SOLICITAÇÃO DE MATERIAIS Nº ${numeroFormatado}</h2>
+        </div>
+        <table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse;">
+          <tr><td><b>Solicitante</b></td><td>${usuario.Nome}</td></tr>
+          <tr><td><b>Obra</b></td><td>${obra}</td></tr>
+          <tr><td><b>Data do pedido</b></td><td>${new Date().toLocaleDateString()}</td></tr>
+          <tr><td><b>Data limite</b></td><td>${dataLimite}</td></tr>
+          <tr><td><b>Centro de Custo</b></td><td>${centro}</td></tr>
+          <tr><td><b>Local de entrega</b></td><td>${localEntrega}</td></tr>
+          <tr><td><b>Quantidade</b></td><td>${quantidade}</td></tr>
+          <tr><td><b>Material</b></td><td>${material}</td></tr>
+        </table>
+        <p style="text-align:center; font-size:12px; color:#555;">
+          <hr>
+          ERP Impar — Sistema de Solicitação de Materiais<br>
+          Relatório gerado em: ${dataHora}
+        </p>
+      `;
+
+      const header = "<html><head><meta charset='utf-8'></head><body>";
+      const footer = "</body></html>";
+      const sourceHTML = header + conteudo + footer;
+
+      const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `SolicitacaoMaterial_${usuario.responsável}_${numeroFormatado}_${obra.replace(/\s+/g,"_")}_${dataHoje}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     initForm();
   </script>
 </body>

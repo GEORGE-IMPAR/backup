@@ -20,26 +20,31 @@
   <p id="msgErro" style="color:red;"></p>
 
   <script>
+  let usuariosCache = [];
+
   async function carregarUsuarios() {
-    const usuarios = await fetch(window.location.origin + "/usuarios.json").then(r => r.json());
-    const datalist = document.getElementById("usuariosList");
-
-    usuarios.forEach(u => {
-      const opt = document.createElement("option");
-      opt.value = u.Email;
-      datalist.appendChild(opt);
-    });
-
-    return usuarios;
+    try {
+      const usuarios = await fetch(window.location.origin + "/usuarios.json").then(r => r.json());
+      usuariosCache = usuarios;
+      const datalist = document.getElementById("usuariosList");
+      datalist.innerHTML = "";
+      usuarios.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.Email.trim();
+        datalist.appendChild(opt);
+      });
+      console.log("Usuários carregados:", usuarios.map(u => u.Email));
+    } catch (err) {
+      console.error("Erro ao carregar usuários:", err);
+    }
   }
 
-  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const emailDigitado = document.getElementById("email").value;
+    const emailDigitado = document.getElementById("email").value.trim();
     const senha = document.getElementById("senha").value;
-    const usuarios = await carregarUsuarios();
 
-    const usuario = usuarios.find(u => u.Email === emailDigitado && u.Senha === senha);
+    const usuario = usuariosCache.find(u => u.Email === emailDigitado && u.Senha === senha);
     if (usuario) {
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
       window.location.href = "solicitacao.html";
