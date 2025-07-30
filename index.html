@@ -21,11 +21,26 @@
       color: white;
       text-decoration: none;
       display: block;
-      padding: 12px;
+      padding: 12px 16px;
       font-size: 1rem;
+      position: relative;
     }
     .sidebar a:hover {
       background-color: #334155;
+    }
+    .sidebar a.active {
+      background-color: #334155;
+      font-weight: bold;
+    }
+    .sidebar a.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 5px;
+      background: #3b82f6;
+      border-radius: 0 3px 3px 0;
     }
     .navbar {
       background: linear-gradient(90deg, #1d4ed8, #3b82f6);
@@ -153,7 +168,7 @@
     <div class="row">
       <!-- Sidebar -->
       <div class="col-lg-2 sidebar d-lg-block" id="sidebar">
-        <a href="#materias" class="menu-link">📘 Matérias</a>
+        <a href="#materias" class="menu-link active">📘 Matérias</a>
         <a href="#clientes" class="menu-link">👥 Clientes</a>
         <a href="#contratos" class="menu-link">📑 Contratos</a>
         <a href="#configuracoes" class="menu-link">⚙️ Configurações</a>
@@ -201,37 +216,54 @@
   </div>
 
   <script>
-    const toggleBtn = document.getElementById('menu-toggle');
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('overlay');
-    const menuLinks = document.querySelectorAll('.menu-link');
-    const sections = document.querySelectorAll('section');
-
-    // Mantém funcionamento do mobile
-    toggleBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('active');
-      overlay.classList.toggle('show');
-      toggleBtn.classList.toggle('active');
-    });
-
-    overlay.addEventListener('click', () => {
-      sidebar.classList.remove('active');
-      overlay.classList.remove('show');
-      toggleBtn.classList.remove('active');
-    });
-
-    // Corrige funcionamento do desktop SEM alterar mobile
     document.addEventListener("DOMContentLoaded", () => {
-      if (window.innerWidth > 768) {
-        menuLinks.forEach(link => {
-          link.addEventListener('click', (e) => {
-            e.preventDefault();
-            sections.forEach(sec => sec.classList.remove('active'));
-            const target = document.querySelector(link.getAttribute('href'));
-            if (target) target.classList.add('active');
-          });
+      const toggleBtn = document.getElementById('menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      const menuLinks = document.querySelectorAll('.menu-link');
+      const sections = document.querySelectorAll('section');
+
+      // Mobile: abre/fecha menu
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('show');
+        toggleBtn.classList.toggle('active');
+      });
+
+      // Mobile: fecha ao clicar fora
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('show');
+        toggleBtn.classList.remove('active');
+      });
+
+      // Desktop + Mobile: troca de seções
+      menuLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+
+          // Esconde seção atual
+          const current = document.querySelector('section.active');
+          if (current) current.classList.remove('active');
+
+          // Mostra a seção clicada
+          const target = document.querySelector(link.getAttribute('href'));
+          if (target) {
+            setTimeout(() => target.classList.add('active'), 100);
+          }
+
+          // Atualiza destaque no menu
+          menuLinks.forEach(lnk => lnk.classList.remove('active'));
+          link.classList.add('active');
+
+          // Fecha menu só no mobile
+          if (window.innerWidth <= 768) {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('show');
+            toggleBtn.classList.remove('active');
+          }
         });
-      }
+      });
     });
   </script>
 </body>
