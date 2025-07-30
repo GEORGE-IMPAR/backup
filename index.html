@@ -1,68 +1,296 @@
-<script>
-  const toggleBtn = document.getElementById('menu-toggle');
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('overlay');
-  const menuLinks = document.querySelectorAll('.menu-link');
-  const sections = document.querySelectorAll('section');
-
-  // Abre/fecha o menu no celular
-  toggleBtn.addEventListener('click', () => {
-    sidebar.classList.toggle('active');
-    overlay.classList.toggle('show');
-    toggleBtn.classList.toggle('active');
-  });
-
-  // Fecha ao clicar fora
-  overlay.addEventListener('click', () => {
-    sidebar.classList.remove('active');
-    overlay.classList.remove('show');
-    toggleBtn.classList.remove('active');
-  });
-
-  // Controla comportamento dos links
-  menuLinks.forEach(link => {
-    link.addEventListener('click', (e) => {
-      if (window.innerWidth <= 768) {
-        // MOBILE: fade + fechar menu
-        e.preventDefault();
-        sections.forEach(sec => sec.classList.remove('active'));
-        menuLinks.forEach(lnk => lnk.classList.remove('active'));
-
-        const target = document.querySelector(link.getAttribute('href'));
-        if (target) {
-          target.classList.add('active');
-          link.classList.add('active');
-        }
-
-        sidebar.classList.remove('active');
-        overlay.classList.remove('show');
-        toggleBtn.classList.remove('active');
-      } 
-      // DESKTOP: deixa o comportamento padrão (rolar até a seção)
-      else {
-        menuLinks.forEach(lnk => lnk.classList.remove('active'));
-        link.classList.add('active');
-      }
-    });
-  });
-
-  // Desktop: realce do menu conforme a rolagem
-  window.addEventListener('scroll', () => {
-    if (window.innerWidth > 768) {
-      let current = '';
-      sections.forEach(section => {
-        const sectionTop = section.offsetTop - 60;
-        if (pageYOffset >= sectionTop) {
-          current = section.getAttribute('id');
-        }
-      });
-
-      menuLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === '#' + current) {
-          link.classList.add('active');
-        }
-      });
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP IMPAR</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    body {
+      background-color: #0f172a;
+      color: white;
+      overflow-x: hidden;
     }
-  });
-</script>
+    .sidebar {
+      min-height: 100vh;
+      background-color: #1e293b;
+      transition: transform 0.3s ease-in-out;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.6);
+    }
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: block;
+      padding: 12px;
+      font-size: 1rem;
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #3b82f6;
+      color: white;
+      font-weight: bold;
+    }
+    .navbar {
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+      z-index: 1100;
+    }
+    .navbar-brand img {
+      height: 45px;
+    }
+
+    /* Botão hambúrguer */
+    .hamburger {
+      width: 30px;
+      height: 22px;
+      position: relative;
+      cursor: pointer;
+      transition: 0.4s;
+    }
+    .hamburger span {
+      background: white;
+      position: absolute;
+      height: 4px;
+      width: 100%;
+      left: 0;
+      transition: 0.4s;
+      border-radius: 2px;
+    }
+    .hamburger span:nth-child(1) { top: 0; }
+    .hamburger span:nth-child(2) { top: 9px; }
+    .hamburger span:nth-child(3) { top: 18px; }
+
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(45deg);
+      top: 9px;
+    }
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(-45deg);
+      top: 9px;
+    }
+
+    /* Fade das seções */
+    section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      display: none;
+    }
+    section.active {
+      opacity: 1;
+      transform: translateY(0);
+      display: block;
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        width: 220px;
+        z-index: 1200;
+        transform: translateX(-250px);
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 56px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 56px);
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1150;
+      }
+      .overlay.show {
+        display: block;
+        animation: fadeIn 0.3s;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      /* Animação em cascata no mobile */
+      .sidebar.active a {
+        animation: slideIn 0.4s forwards;
+      }
+      .sidebar.active a:nth-child(1) { animation-delay: 0.1s; }
+      .sidebar.active a:nth-child(2) { animation-delay: 0.2s; }
+      .sidebar.active a:nth-child(3) { animation-delay: 0.3s; }
+      .sidebar.active a:nth-child(4) { animation-delay: 0.4s; }
+
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+
+      #user-info-mobile {
+        display: block !important;
+        text-align: center;
+        margin: 10px auto;
+        font-size: 0.9rem;
+        background: #2d3748;
+        padding: 8px;
+        border-radius: 6px;
+        width: fit-content;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark px-3">
+    <div class="d-lg-none me-3 hamburger" id="menu-toggle">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <img src="logo-impar.png" alt="Logo IMPAR">
+      <span class="ms-2 fw-bold">ERP IMPAR</span>
+    </a>
+    <div class="ms-auto text-white fw-semibold d-none d-lg-block" id="user-info">
+      Usuário: George Peterson Ramos
+    </div>
+  </nav>
+
+  <!-- Usuário visível no celular -->
+  <div id="user-info-mobile" class="text-white fw-semibold d-lg-none">
+    Usuário: George Peterson Ramos
+  </div>
+
+  <!-- Overlay no celular -->
+  <div class="overlay" id="overlay"></div>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-lg-2 sidebar d-none d-lg-block" id="sidebar">
+        <a href="#materias" class="menu-link active">📘 Matérias</a>
+        <a href="#clientes" class="menu-link">👥 Clientes</a>
+        <a href="#contratos" class="menu-link">📑 Contratos</a>
+        <a href="#configuracoes" class="menu-link">⚙️ Configurações</a>
+      </div>
+
+      <!-- Conteúdo -->
+      <div class="col-lg-10 offset-lg-2 p-4">
+        <section id="materias" class="active">
+          <h3>📘 Matérias</h3>
+          <p>Conteúdo das matérias aqui.</p>
+        </section>
+
+        <section id="clientes">
+          <h3>👥 Cadastro de Clientes</h3>
+          <form>
+            <div class="mb-3">
+              <input type="text" class="form-control bg-dark text-white" placeholder="Nome do Cliente">
+            </div>
+            <div class="mb-3">
+              <input type="email" class="form-control bg-dark text-white" placeholder="Email">
+            </div>
+            <div class="mb-3">
+              <input type="tel" class="form-control bg-dark text-white" placeholder="Telefone">
+            </div>
+            <div class="mb-3">
+              <input type="text" class="form-control bg-dark text-white" placeholder="Empresa">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Salvar Cliente</button>
+          </form>
+        </section>
+
+        <section id="contratos">
+          <h3>📑 Contratos</h3>
+          <p>Área para gerenciar contratos.</p>
+        </section>
+
+        <section id="configuracoes">
+          <h3>⚙️ Configurações</h3>
+          <label><input type="checkbox"> Ativar notificações</label><br>
+          <label><input type="checkbox" checked> Tema escuro</label><br>
+          <button class="btn btn-danger mt-3">Sair do Sistema</button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById('menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      const menuLinks = document.querySelectorAll('.menu-link');
+      const sections = document.querySelectorAll('section');
+
+      if (toggleBtn && sidebar && overlay) {
+        // Abre/fecha o menu no celular
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('active');
+          overlay.classList.toggle('show');
+          toggleBtn.classList.toggle('active');
+        });
+
+        // Fecha ao clicar fora
+        overlay.addEventListener('click', () => {
+          sidebar.classList.remove('active');
+          overlay.classList.remove('show');
+          toggleBtn.classList.remove('active');
+        });
+      }
+
+      // Controla comportamento dos links
+      menuLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (window.innerWidth <= 768) {
+            // MOBILE: fade + fechar menu
+            e.preventDefault();
+            sections.forEach(sec => sec.classList.remove('active'));
+            menuLinks.forEach(lnk => lnk.classList.remove('active'));
+
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) {
+              target.classList.add('active');
+              link.classList.add('active');
+            }
+
+            sidebar.classList.remove('active');
+            overlay.classList.remove('show');
+            toggleBtn.classList.remove('active');
+          } else {
+            // DESKTOP: rolagem normal
+            menuLinks.forEach(lnk => lnk.classList.remove('active'));
+            link.classList.add('active');
+          }
+        });
+      });
+
+      // Desktop: realce do menu conforme a rolagem
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth > 768) {
+          let current = '';
+          sections.forEach(section => {
+            const sectionTop = section.offsetTop - 60;
+            if (window.pageYOffset >= sectionTop) {
+              current = section.getAttribute('id');
+            }
+          });
+
+          menuLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) {
+              link.classList.add('active');
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
