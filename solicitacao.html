@@ -27,7 +27,7 @@
     <input type="text" id="centroCusto" readonly><br><br>
 
     <label>Local de entrega:</label><br>
-    <input type="text" id="localEntrega" list="localEntregaList" required>
+    <input type="text" id="localEntrega" list="localEntregaList" required autocomplete="off">
     <datalist id="localEntregaList">
       <option value="Impar">
       <option value="Cliente">
@@ -143,7 +143,7 @@
 
       const conteudo = `
         <div style="text-align:center;">
-          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA..." style="width:150px; margin-bottom:15px;" alt="Logo Impar">
+          <img src="logo.png" style="width:150px; margin-bottom:15px;" alt="Logo Impar">
           <h2>SOLICITAÇÃO DE MATERIAIS Nº ${numeroFormatado}</h2>
         </div>
         <table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse;">

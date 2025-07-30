@@ -7,13 +7,13 @@
 </head>
 <body>
   <h2>Login - ERP Impar</h2>
-  <form id="loginForm">
+  <form id="loginForm" autocomplete="off">
     <label>Email:</label><br>
-    <input type="email" id="email" list="usuariosList" required>
+    <input type="email" id="email" list="usuariosList" required autocomplete="off">
     <datalist id="usuariosList"></datalist><br><br>
 
     <label>Senha:</label><br>
-    <input type="password" id="senha" required><br><br>
+    <input type="password" id="senha" required autocomplete="new-password"><br><br>
 
     <button type="submit">Entrar</button>
   </form>
@@ -24,8 +24,11 @@
 
   async function carregarUsuarios() {
     try {
-      const usuarios = await fetch(window.location.origin + "/usuarios.json").then(r => r.json());
+      const response = await fetch(window.location.origin + "/usuarios.json");
+      if (!response.ok) throw new Error("Erro HTTP: " + response.status);
+      const usuarios = await response.json();
       usuariosCache = usuarios;
+
       const datalist = document.getElementById("usuariosList");
       datalist.innerHTML = "";
       usuarios.forEach(u => {
@@ -33,9 +36,10 @@
         opt.value = u.Email.trim();
         datalist.appendChild(opt);
       });
+
       console.log("Usuários carregados:", usuarios.map(u => u.Email));
     } catch (err) {
-      console.error("Erro ao carregar usuários:", err);
+      console.error("Falha ao carregar usuários:", err);
     }
   }
 
