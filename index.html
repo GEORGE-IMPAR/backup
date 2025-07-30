@@ -23,14 +23,9 @@
       display: block;
       padding: 12px;
       font-size: 1rem;
-      opacity: 0;
-      transform: translateX(-20px);
     }
-    .sidebar a:hover,
-    .sidebar a.active {
-      background-color: #3b82f6;
-      color: white;
-      font-weight: bold;
+    .sidebar a:hover {
+      background-color: #334155;
     }
     .navbar {
       background: linear-gradient(90deg, #1d4ed8, #3b82f6);
@@ -40,7 +35,7 @@
       height: 45px;
     }
 
-    /* Botão hambúrguer */
+    /* Botão hambúrguer / X */
     .hamburger {
       width: 30px;
       height: 22px;
@@ -73,7 +68,7 @@
       top: 9px;
     }
 
-    /* Fade das seções */
+    /* Seções com fade */
     section {
       opacity: 0;
       transform: translateY(20px);
@@ -91,13 +86,12 @@
       .sidebar {
         position: fixed;
         top: 56px;
-        left: 0;
+        left: -250px;
         width: 220px;
         z-index: 1200;
-        transform: translateX(-250px);
       }
       .sidebar.active {
-        transform: translateX(0);
+        transform: translateX(250px);
       }
       .overlay {
         display: none;
@@ -117,30 +111,14 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
-
-      /* Animação em cascata no mobile */
-      .sidebar.active a {
-        animation: slideIn 0.4s forwards;
-      }
-      .sidebar.active a:nth-child(1) { animation-delay: 0.1s; }
-      .sidebar.active a:nth-child(2) { animation-delay: 0.2s; }
-      .sidebar.active a:nth-child(3) { animation-delay: 0.3s; }
-      .sidebar.active a:nth-child(4) { animation-delay: 0.4s; }
-
-      @keyframes slideIn {
-        from { opacity: 0; transform: translateX(-20px); }
-        to { opacity: 1; transform: translateX(0); }
-      }
-
       #user-info-mobile {
         display: block !important;
+        background-color: #2d3748;
+        padding: 6px;
         text-align: center;
-        margin: 10px auto;
         font-size: 0.9rem;
-        background: #2d3748;
-        padding: 8px;
-        border-radius: 6px;
-        width: fit-content;
+        border-radius: 4px;
+        margin: 8px;
       }
     }
   </style>
@@ -163,7 +141,7 @@
   </nav>
 
   <!-- Usuário visível no celular -->
-  <div id="user-info-mobile" class="text-white fw-semibold d-lg-none">
+  <div id="user-info-mobile" class="text-white fw-semibold d-lg-none" style="display:none;">
     Usuário: George Peterson Ramos
   </div>
 
@@ -173,15 +151,15 @@
   <div class="container-fluid">
     <div class="row">
       <!-- Sidebar -->
-      <div class="col-lg-2 sidebar d-none d-lg-block" id="sidebar">
-        <a href="#materias" class="menu-link active">📘 Matérias</a>
+      <div class="col-lg-2 sidebar d-lg-block" id="sidebar">
+        <a href="#materias" class="menu-link">📘 Matérias</a>
         <a href="#clientes" class="menu-link">👥 Clientes</a>
         <a href="#contratos" class="menu-link">📑 Contratos</a>
         <a href="#configuracoes" class="menu-link">⚙️ Configurações</a>
       </div>
 
       <!-- Conteúdo -->
-      <div class="col-lg-10 offset-lg-2 p-4">
+      <div class="col-lg-10 offset-lg-2 p-4" id="content">
         <section id="materias" class="active">
           <h3>📘 Matérias</h3>
           <p>Conteúdo das matérias aqui.</p>
@@ -222,73 +200,40 @@
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const toggleBtn = document.getElementById('menu-toggle');
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('overlay');
-      const menuLinks = document.querySelectorAll('.menu-link');
-      const sections = document.querySelectorAll('section');
+    const toggleBtn = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const menuLinks = document.querySelectorAll('.menu-link');
+    const sections = document.querySelectorAll('section');
 
-      if (toggleBtn && sidebar && overlay) {
-        // Abre/fecha o menu no celular
-        toggleBtn.addEventListener('click', () => {
-          sidebar.classList.toggle('active');
-          overlay.classList.toggle('show');
-          toggleBtn.classList.toggle('active');
-        });
+    // Abre/fecha o menu
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      overlay.classList.toggle('show');
+      toggleBtn.classList.toggle('active');
+    });
 
-        // Fecha ao clicar fora
-        overlay.addEventListener('click', () => {
-          sidebar.classList.remove('active');
-          overlay.classList.remove('show');
-          toggleBtn.classList.remove('active');
-        });
-      }
+    // Fecha ao clicar fora
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      overlay.classList.remove('show');
+      toggleBtn.classList.remove('active');
+    });
 
-      // Controla comportamento dos links
-      menuLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-          if (window.innerWidth <= 768) {
-            // MOBILE: fade + fechar menu
-            e.preventDefault();
-            sections.forEach(sec => sec.classList.remove('active'));
-            menuLinks.forEach(lnk => lnk.classList.remove('active'));
+    // Troca de seção com fade
+    menuLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Esconde todas as seções
+        sections.forEach(sec => sec.classList.remove('active'));
+        // Mostra a seção clicada
+        const target = document.querySelector(link.getAttribute('href'));
+        target.classList.add('active');
 
-            const target = document.querySelector(link.getAttribute('href'));
-            if (target) {
-              target.classList.add('active');
-              link.classList.add('active');
-            }
-
-            sidebar.classList.remove('active');
-            overlay.classList.remove('show');
-            toggleBtn.classList.remove('active');
-          } else {
-            // DESKTOP: rolagem normal
-            menuLinks.forEach(lnk => lnk.classList.remove('active'));
-            link.classList.add('active');
-          }
-        });
-      });
-
-      // Desktop: realce do menu conforme a rolagem
-      window.addEventListener('scroll', () => {
-        if (window.innerWidth > 768) {
-          let current = '';
-          sections.forEach(section => {
-            const sectionTop = section.offsetTop - 60;
-            if (window.pageYOffset >= sectionTop) {
-              current = section.getAttribute('id');
-            }
-          });
-
-          menuLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === '#' + current) {
-              link.classList.add('active');
-            }
-          });
-        }
+        // Fecha menu no mobile
+        sidebar.classList.remove('active');
+        overlay.classList.remove('show');
+        toggleBtn.classList.remove('active');
       });
     });
   </script>
