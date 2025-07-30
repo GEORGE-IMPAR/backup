@@ -35,7 +35,7 @@
       height: 45px;
     }
 
-    /* Botão hambúrguer / X */
+    /* Botão hambúrguer */
     .hamburger {
       width: 30px;
       height: 22px;
@@ -86,12 +86,13 @@
       .sidebar {
         position: fixed;
         top: 56px;
-        left: -250px;
+        left: 0;
         width: 220px;
         z-index: 1200;
+        transform: translateX(-250px);
       }
       .sidebar.active {
-        transform: translateX(250px);
+        transform: translateX(0);
       }
       .overlay {
         display: none;
@@ -113,12 +114,12 @@
       }
       #user-info-mobile {
         display: block !important;
-        background-color: #2d3748;
-        padding: 6px;
         text-align: center;
+        margin: 10px;
+        padding: 6px;
         font-size: 0.9rem;
-        border-radius: 4px;
-        margin: 8px;
+        background-color: #334155;
+        border-radius: 6px;
       }
     }
   </style>
@@ -141,7 +142,7 @@
   </nav>
 
   <!-- Usuário visível no celular -->
-  <div id="user-info-mobile" class="text-white fw-semibold d-lg-none" style="display:none;">
+  <div id="user-info-mobile" class="text-white fw-semibold d-lg-none">
     Usuário: George Peterson Ramos
   </div>
 
@@ -159,7 +160,7 @@
       </div>
 
       <!-- Conteúdo -->
-      <div class="col-lg-10 offset-lg-2 p-4" id="content">
+      <div class="col-lg-10 offset-lg-2 p-4">
         <section id="materias" class="active">
           <h3>📘 Matérias</h3>
           <p>Conteúdo das matérias aqui.</p>
@@ -206,34 +207,34 @@
     const menuLinks = document.querySelectorAll('.menu-link');
     const sections = document.querySelectorAll('section');
 
-    // Abre/fecha o menu
+    // Abre/fecha o menu no mobile
     toggleBtn.addEventListener('click', () => {
       sidebar.classList.toggle('active');
       overlay.classList.toggle('show');
       toggleBtn.classList.toggle('active');
     });
 
-    // Fecha ao clicar fora
+    // Fecha ao clicar fora no mobile
     overlay.addEventListener('click', () => {
       sidebar.classList.remove('active');
       overlay.classList.remove('show');
       toggleBtn.classList.remove('active');
     });
 
-    // Troca de seção com fade
+    // Troca de seção (funciona no desktop e mobile)
     menuLinks.forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
-        // Esconde todas as seções
         sections.forEach(sec => sec.classList.remove('active'));
-        // Mostra a seção clicada
         const target = document.querySelector(link.getAttribute('href'));
         target.classList.add('active');
 
         // Fecha menu no mobile
-        sidebar.classList.remove('active');
-        overlay.classList.remove('show');
-        toggleBtn.classList.remove('active');
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('active');
+          overlay.classList.remove('show');
+          toggleBtn.classList.remove('active');
+        }
       });
     });
   </script>
