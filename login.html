@@ -52,18 +52,24 @@
     }
 
     try {
-      const obras = await fetch(window.location.origin + "/obras.json").then(r => r.json());
+      const response = await fetch(window.location.origin + "/obras.json");
+      const obras = await response.json();
       const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+
       if (obrasUsuario.length === 0) {
         alert("Usuário não possui obras associadas. Contate o administrador.");
         document.getElementById("usuarioEmail").value = "";
         document.getElementById("usuarioSenha").value = "";
+        localStorage.removeItem("usuarioLogado");
         return;
       }
+
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
       window.location.href = "solicitacao.html";
+
     } catch (err) {
-      alert("Erro ao carregar obras. Tente novamente.");
+      alert("Erro ao verificar obras. Tente novamente.");
+      console.error(err);
     }
   });
 
