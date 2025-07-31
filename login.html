@@ -4,57 +4,59 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - ERP Impar</title>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@5/dark.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body {
+      margin: 0;
       font-family: Arial, sans-serif;
-      background: linear-gradient(to bottom right, #1E3C72, #2A5298);
+      background: linear-gradient(to right, #1d4e89, #16324f);
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100vh;
-      margin: 0;
     }
     .login-container {
-      background: #fff;
+      background: white;
       padding: 30px;
       border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-      width: 100%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 90%;
       max-width: 400px;
       text-align: center;
+      animation: fadeIn 0.5s ease-in-out;
     }
     h2 {
+      color: #1d4e89;
       margin-bottom: 20px;
-      color: #2A5298;
-    }
-    .form-group {
-      margin-bottom: 20px;
-      text-align: left;
     }
     label {
-      font-weight: bold;
       display: block;
-      margin-bottom: 8px;
+      text-align: left;
+      margin: 10px 0 5px;
+      font-weight: bold;
     }
     select, input {
       width: 100%;
       padding: 12px;
       border: 1px solid #ccc;
       border-radius: 8px;
-      font-size: 16px;
-      box-sizing: border-box;
-      background-color: #fff;
+      margin-bottom: 15px;
+      font-size: 14px;
       transition: border-color 0.3s, box-shadow 0.3s;
     }
     select:focus, input:focus {
-      border-color: #2A5298;
+      border-color: #1d4e89;
+      box-shadow: 0 0 8px #1d4e89;
       outline: none;
-      box-shadow: 0 0 8px rgba(42,82,152,0.6);
     }
-    .input-group {
+    .password-wrapper {
       position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrapper input {
+      padding-right: 40px;
     }
     .toggle-password {
       position: absolute;
@@ -62,99 +64,96 @@
       top: 50%;
       transform: translateY(-50%);
       cursor: pointer;
-      color: #555;
       font-size: 18px;
-    }
-    .toggle-password:hover {
-      color: #2A5298;
+      color: #1d4e89;
     }
     button {
-      background: #2A5298;
-      color: #fff;
-      border: none;
+      background: #1d4e89;
+      color: white;
       padding: 12px;
+      border: none;
       border-radius: 8px;
-      font-size: 18px;
-      cursor: pointer;
       width: 100%;
+      font-size: 16px;
+      cursor: pointer;
       transition: background 0.3s;
     }
     button:hover {
-      background: #1E3C72;
+      background: #16324f;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
 <body>
   <div class="login-container">
     <h2>Login</h2>
-    <div class="form-group">
-      <label for="usuario">Usuário:</label>
-      <select id="usuario" required>
-        <option value="">Selecione o usuário...</option>
-      </select>
+    <label for="usuario">Usuário:</label>
+    <select id="usuario">
+      <option value="">Selecione o usuário...</option>
+    </select>
+
+    <label for="senha">Senha:</label>
+    <div class="password-wrapper">
+      <input type="password" id="senha" placeholder="Digite sua senha">
+      <span class="toggle-password" onclick="togglePassword()">👁️</span>
     </div>
-    <div class="form-group input-group">
-      <label for="senha">Senha:</label>
-      <input type="password" id="senha" placeholder="Digite sua senha" required>
-      <span class="toggle-password" onclick="togglePassword()">
-        <i id="eyeIcon" class="fas fa-eye"></i>
-      </span>
-    </div>
+
     <button onclick="login()">Entrar</button>
   </div>
 
   <script>
-    let usuarios = [];
-
     // Carregar usuários do JSON
     fetch('usuarios.json')
       .then(response => response.json())
       .then(data => {
-        usuarios = data;
-        const select = document.getElementById('usuario');
-        data.forEach(user => {
-          let option = document.createElement('option');
-          option.value = user.email;
-          option.textContent = user.email;
-          select.appendChild(option);
+        const usuarioSelect = document.getElementById('usuario');
+        data.forEach(u => {
+          const option = document.createElement('option');
+          option.value = u.email;
+          option.textContent = u.email;
+          usuarioSelect.appendChild(option);
         });
+        window.usuarios = data;
       });
 
+    // Alternar visibilidade da senha
     function togglePassword() {
       const senhaInput = document.getElementById('senha');
-      const eyeIcon = document.getElementById('eyeIcon');
-      if (senhaInput.type === "password") {
-        senhaInput.type = "text";
-        eyeIcon.classList.remove("fa-eye");
-        eyeIcon.classList.add("fa-eye-slash");
-      } else {
-        senhaInput.type = "password";
-        eyeIcon.classList.remove("fa-eye-slash");
-        eyeIcon.classList.add("fa-eye");
-      }
+      senhaInput.type = senhaInput.type === "password" ? "text" : "password";
     }
 
+    // Função de login
     function login() {
       const email = document.getElementById('usuario').value;
       const senha = document.getElementById('senha').value;
-      const user = usuarios.find(u => u.email === email && u.senha === senha);
+      const usuario = window.usuarios.find(u => u.email === email && u.senha === senha);
 
-      if (!user) {
-        Swal.fire('Erro', 'Usuário ou senha incorretos!', 'error');
+      if (!email || !senha) {
+        Swal.fire("Atenção!", "Preencha todos os campos!", "warning");
         return;
       }
 
-      if (!user.obras || user.obras.length === 0) {
-        Swal.fire('Acesso negado', 'Usuário não tem obra associada!', 'warning')
-          .then(() => window.location.reload());
+      if (!usuario) {
+        Swal.fire("Erro", "Usuário ou senha inválidos!", "error");
         return;
       }
 
-      // Salvar dados do usuário logado
-      localStorage.setItem('usuarioLogado', JSON.stringify(user));
-
-      // Redirecionar
-      window.location.href = "solicitacao.html";
+      // Verifica se o usuário tem obra associada
+      fetch('obras.json')
+        .then(response => response.json())
+        .then(obras => {
+          const temObra = obras.some(o => o.responsavel === email);
+          if (!temObra) {
+            Swal.fire("Sem Obra", "Este usuário não possui obra associada!", "info")
+              .then(() => location.reload());
+          } else {
+            sessionStorage.setItem('usuarioLogado', JSON.stringify(usuario));
+            window.location.href = "solicitacao.html";
+          }
+        });
     }
   </script>
 </body>
