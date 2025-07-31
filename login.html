@@ -7,35 +7,85 @@
 </head>
 <body>
   <h2>Login - ERP Impar</h2>
-  <form id="loginForm">
+  <form id="loginForm" autocomplete="off">
     <label>Email:</label><br>
-    <input type="email" id="email" required><br><br>
+    <select id="usuarioEmail" required autocomplete="off" onkeydown="return false;" onkeypress="return false;">
+      <option value="">Selecione o usuário...</option>
+    </select><br><br>
+
     <label>Senha:</label><br>
-    <input type="password" id="senha" required><br><br>
+    <input type="password" id="usuarioSenha" name="usuarioSenha" required autocomplete="new-password"><br><br>
+
     <button type="submit">Entrar</button>
   </form>
-  <p id="msgErro" style="color:red;"></p>
+  <p id="msgErro" style="color:red; font-weight:bold;"></p>
 
   <script>
-    async function loadUsuarios() {
+  let usuariosCache = [];
+
+  async function carregarUsuarios() {
+    try {
       const response = await fetch("usuarios.json");
-      return await response.json();
+      if (!response.ok) throw new Error("Erro ao carregar usuários");
+      const usuarios = await response.json();
+      usuariosCache = usuarios;
+
+      const userSelect = document.getElementById("usuarioEmail");
+      userSelect.innerHTML = "<option value=''>Selecione o usuário...</option>";
+      usuarios
+        .sort((a, b) => a.Email.localeCompare(b.Email, 'pt-BR'))
+        .forEach(u => {
+          const opt = document.createElement("option");
+          opt.value = u.Email.trim();
+          opt.textContent = u.Email.trim();
+          userSelect.appendChild(opt);
+        });
+    } catch (err) {
+      console.error("Erro ao carregar usuários:", err);
+      document.getElementById("msgErro").innerText = "Falha ao carregar lista de usuários.";
+    }
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    document.getElementById("msgErro").innerText = "";
+
+    const emailDigitado = document.getElementById("usuarioEmail").value.trim();
+    const senha = document.getElementById("usuarioSenha").value;
+
+    const usuario = usuariosCache.find(u => u.Email === emailDigitado && u.Senha === senha);
+    if (!usuario) {
+      document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
+      return;
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value;
-      const senha = document.getElementById("senha").value;
-      const usuarios = await loadUsuarios();
+    try {
+      const response = await fetch("obras.json");
+      if (!response.ok) throw new Error("Erro ao carregar obras");
+      const obras = await response.json();
+      const obrasUsuario = obras.filter(o =>
+        o.responsável.trim().toLowerCase() === usuario.responsável.trim().toLowerCase()
+      );
 
-      const usuario = usuarios.find(u => u.Email === email && u.Senha === senha);
-      if (usuario) {
-        localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
-        window.location.href = "solicitacao.html";
-      } else {
-        document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
+      if (!obrasUsuario || obrasUsuario.length === 0) {
+        if (confirm("Usuário não possui obras associadas. Clique em OK para voltar ao login.")) {
+          localStorage.clear();
+          window.location.href = "login.html";
+        }
+        return;
       }
-    });
+
+      localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+      localStorage.setItem("obrasUsuario", JSON.stringify(obrasUsuario));
+      window.location.href = "solicitacao.html";
+
+    } catch (err) {
+      console.error("Erro ao verificar obras:", err);
+      document.getElementById("msgErro").innerText = "Erro ao verificar obras. Tente novamente.";
+    }
+  });
+
+  carregarUsuarios();
   </script>
 </body>
 </html>

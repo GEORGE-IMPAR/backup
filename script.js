@@ -58,9 +58,90 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (err) {
     console.error("❌ Erro ao carregar materiais:", err);
   }
+
+  // Lógica do botão único
+  const btnEnviar = document.getElementById("btnEnviarSolicitacao");
+  if (btnEnviar) {
+    btnEnviar.addEventListener("click", async () => {
+      const material = document.getElementById("material").value;
+      const quantidade = document.getElementById("quantidade").value;
+      const tabela = document.getElementById("tabelaMateriais");
+
+      // Adicionar linha se material e quantidade preenchidos
+      if (material && quantidade) {
+        const linha = tabela.insertRow();
+        linha.classList.add("linha-material");
+
+        const cellMaterial = linha.insertCell(0);
+        const cellQtd = linha.insertCell(1);
+        const cellAcao = linha.insertCell(2);
+
+        const inputMat = document.createElement("input");
+        inputMat.value = material;
+        inputMat.classList.add("material");
+        inputMat.readOnly = true;
+        cellMaterial.appendChild(inputMat);
+
+        const inputQtd = document.createElement("input");
+        inputQtd.value = quantidade;
+        inputQtd.classList.add("quantidade");
+        inputQtd.readOnly = true;
+        cellQtd.appendChild(inputQtd);
+
+        const btnExcluir = document.createElement("button");
+        btnExcluir.innerText = "❌";
+        btnExcluir.onclick = () => tabela.deleteRow(linha.rowIndex);
+        cellAcao.appendChild(btnExcluir);
+
+        console.log(`✅ Material adicionado: ${material} - ${quantidade}`);
+      }
+
+      // Coletar materiais
+      const materiaisArray = Array.from(document.querySelectorAll(".linha-material"))
+        .map(linha => `${linha.querySelector(".material").value} — ${linha.querySelector(".quantidade").value}`);
+
+      if (materiaisArray.length === 0) {
+        alert("⚠️ Nenhum material adicionado!");
+        return;
+      }
+
+      const materiais = materiaisArray.join("\n");
+
+      // Atualizar pré-visualização
+      document.getElementById("preview").innerText =
+        `Solicitação de Materiais\nSolicitante: ${usuario.Nome}\n` +
+        `Obra: ${obraSelect.selectedOptions[0]?.textContent}\n` +
+        `Data limite de entrega: ${document.getElementById("dataEntrega").value}\n` +
+        `Centro de Custo: ${document.getElementById("centroCusto").value}\n` +
+        `Local de entrega: ${document.getElementById("localEntrega").value}\n\nMateriais:\n${materiais}`;
+
+      // Gerar Word
+      await gerarWordEEnviar();
+
+      // Enviar via EmailJS
+      const params = {
+        solicitante: usuario.Nome,
+        obra: obraSelect.selectedOptions[0]?.textContent,
+        centroCusto: document.getElementById("centroCusto").value,
+        entrega: document.getElementById("dataEntrega").value,
+        localEntrega: document.getElementById("localEntrega").value,
+        materiais: materiaisArray.map((m, i) => `${i + 1}. ${m}`).join("<br>")
+      };
+
+      emailjs.send("SEU_SERVICE_ID", "SEU_TEMPLATE_ID", params)
+        .then(resp => {
+          alert("✅ Solicitação enviada e Word gerado com sucesso!");
+          console.log("Email enviado:", resp);
+        })
+        .catch(err => {
+          alert("❌ Falha ao enviar o e-mail.");
+          console.error("Erro:", err);
+        });
+    });
+  }
 });
 
-// Função auxiliar opcional para gerar Word
+// Geração básica de Word
 async function gerarWordEEnviar() {
   console.log("📄 Gerando Word...");
 
@@ -68,7 +149,6 @@ async function gerarWordEEnviar() {
     .map(linha => `${linha.querySelector(".material").value} — ${linha.querySelector(".quantidade").value}`)
     .join("\n");
 
-  // Exemplo simples de geração de Word (pode ser expandido com docx.js se já estiver configurado)
   const conteudo = `
     Solicitação de Materiais
     Solicitante: ${document.getElementById("usuarioInfo").innerText}
