@@ -63,6 +63,9 @@
 
       const obrasUsuario = JSON.parse(localStorage.getItem("obrasUsuario")) || [];
       if (!obrasUsuario || obrasUsuario.length === 0) {
+      confirm("Seu usuário não tem obras associadas. Clique em OK para voltar ao login.");
+      localStorage.clear();
+      window.location.href = "login.html";
         alert("Seu usuário não tem obras associadas. Voltando ao login.");
         localStorage.removeItem("usuarioLogado");
         window.location.href = "login.html";

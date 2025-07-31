@@ -64,9 +64,10 @@
       );
 
       if (!obrasUsuario || obrasUsuario.length === 0) {
-        alert("Usuário não possui obras associadas. Clique em OK para voltar ao login.");
-        localStorage.clear();
-        window.location.reload();
+        if (confirm("Usuário não possui obras associadas. Clique em OK para voltar ao login.")) {
+          localStorage.clear();
+          window.location.href = "login.html";
+        }
         return;
       }
 
