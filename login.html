@@ -59,7 +59,9 @@
       const response = await fetch("obras.json");
       if (!response.ok) throw new Error("Erro ao carregar obras");
       const obras = await response.json();
-      const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+      const obrasUsuario = obras.filter(o =>
+        o.responsável.trim().toLowerCase() === usuario.responsável.trim().toLowerCase()
+      );
 
       if (!obrasUsuario || obrasUsuario.length === 0) {
         document.getElementById("msgErro").innerText =
@@ -71,6 +73,7 @@
       }
 
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+      localStorage.setItem("obrasUsuario", JSON.stringify(obrasUsuario));
       window.location.href = "solicitacao.html";
 
     } catch (err) {
