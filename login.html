@@ -9,11 +9,11 @@
   <h2>Login - ERP Impar</h2>
   <form id="loginForm" autocomplete="off">
     <label>Email:</label><br>
-    <input type="email" id="email" list="usuariosList" required autocomplete="off">
+    <input type="email" id="usuarioEmail" name="usuarioEmail" list="usuariosList" required autocomplete="new-email">
     <datalist id="usuariosList"></datalist><br><br>
 
     <label>Senha:</label><br>
-    <input type="password" id="senha" required autocomplete="new-password"><br><br>
+    <input type="password" id="usuarioSenha" name="usuarioSenha" required autocomplete="new-password"><br><br>
 
     <button type="submit">Entrar</button>
   </form>
@@ -45,8 +45,8 @@
 
   document.getElementById("loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const emailDigitado = document.getElementById("email").value.trim();
-    const senha = document.getElementById("senha").value;
+    const emailDigitado = document.getElementById("usuarioEmail").value.trim();
+    const senha = document.getElementById("usuarioSenha").value;
 
     const usuario = usuariosCache.find(u => u.Email === emailDigitado && u.Senha === senha);
     if (usuario) {
