@@ -3,135 +3,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Solicitação de Materiais</title>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <title>Solicitação de Materiais - ERP Impar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
   <style>
     body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(to bottom right, #1E3C72, #2A5298);
-      margin: 0;
-      padding: 0;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
-      align-items: center;
-      min-height: 100vh;
+      align-items: flex-start;
+      padding: 20px;
     }
-    .container {
+    .solicitacao-card {
       background: #fff;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-      width: 95%;
-      max-width: 600px;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 900px;
     }
-    h2 {
-      color: #2A5298;
-      margin-bottom: 10px;
-      font-size: 24px;
-      text-align: center;
-    }
-    .user-info {
-      text-align: center;
+    .header {
+      background: #e9f0fa;
+      padding: 15px;
+      border-radius: 10px;
       margin-bottom: 20px;
+      text-align: center;
     }
-    .user-info p {
-      margin: 3px 0;
+    .header h3 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: #1e3c72;
     }
-    .user-info p.email {
-      font-size: 14px;
-      color: #555;
+    .header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #444;
     }
-    label {
+    .btn-acao {
+      background-color: #1e3c72;
+      color: white;
       font-weight: bold;
-      margin-top: 10px;
-      display: block;
-    }
-    select, input {
-      width: 100%;
-      padding: 12px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
       border-radius: 8px;
-      font-size: 16px;
-      box-sizing: border-box;
+      transition: transform 0.2s;
     }
-    input:disabled {
-      background: #eaeaea;
-      color: #555;
-    }
-    button {
-      background: #2A5298;
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 16px;
-      cursor: pointer;
-      margin-top: 15px;
-      width: 100%;
-      transition: background 0.3s;
-    }
-    button:hover {
-      background: #1E3C72;
+    .btn-acao:hover {
+      transform: scale(1.03);
+      background-color: #16325c;
     }
     table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
+      margin-top: 20px;
     }
     th, td {
-      border: 1px solid #ccc;
-      padding: 10px;
       text-align: center;
+      vertical-align: middle;
     }
-    th {
-      background: #2A5298;
-      color: #fff;
-    }
-    .remove-btn {
-      color: red;
-      cursor: pointer;
-      font-size: 18px;
+    input[readonly] {
+      background-color: #f0f0f0 !important;
+      color: #555 !important;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Solicitação de Materiais</h2>
-    <div class="user-info">
-      <p><b>Nome:</b> <span id="nomeUsuario"></span></p>
-      <p class="email"><b>E-mail:</b> <span id="emailUsuario"></span></p>
+  <div class="solicitacao-card">
+    <div class="header">
+      <h3>Solicitação de Materiais</h3>
+      <p><strong id="nomeUsuario"></strong> - <span id="emailUsuario"></span></p>
     </div>
 
-    <label for="obra">Obra:</label>
-    <select id="obra"></select>
+    <form id="formSolicitacao">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Obra:</label>
+          <select id="obra" class="form-control" required>
+            <option value="">Selecione a obra...</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Centro de Custo:</label>
+          <input type="text" id="centroCusto" class="form-control" readonly>
+        </div>
+      </div>
 
-    <label for="centroCusto">Centro de Custo:</label>
-    <input type="text" id="centroCusto" disabled>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Local de Entrega:</label>
+          <select id="localEntrega" class="form-control" required>
+            <option value="">Selecione o local...</option>
+            <option value="Impar">Impar</option>
+            <option value="Cliente">Cliente</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Prazo Limite de Entrega:</label>
+          <input type="date" id="prazoEntrega" class="form-control" required>
+        </div>
+      </div>
 
-    <label for="localEntrega">Local de Entrega:</label>
-    <select id="localEntrega">
-      <option value="">Selecione a entrega...</option>
-      <option value="Impar">Impar</option>
-      <option value="Cliente">Cliente</option>
-    </select>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Material:</label>
+          <select id="material" class="form-control" required>
+            <option value="">Selecione o material...</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Quantidade:</label>
+          <input type="number" id="quantidade" class="form-control" inputmode="numeric" required>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="button" class="btn btn-acao w-100" id="addMaterial">Adicionar</button>
+        </div>
+      </div>
+    </form>
 
-    <label for="prazo">Prazo Limite de Entrega:</label>
-    <input type="date" id="prazo">
-
-    <label for="material">Material:</label>
-    <select id="material"></select>
-
-    <label for="quantidade">Quantidade:</label>
-    <input type="number" id="quantidade" placeholder="Digite a quantidade">
-
-    <button onclick="adicionarMaterial()">Adicionar Material</button>
-
-    <table id="tabelaMateriais">
-      <thead>
+    <table class="table table-bordered">
+      <thead class="table-light">
         <tr>
           <th>Material</th>
           <th>UND</th>
@@ -139,134 +128,158 @@
           <th>Ação</th>
         </tr>
       </thead>
-      <tbody></tbody>
+      <tbody id="listaMateriais"></tbody>
     </table>
 
-    <button onclick="gerarEEnviar()">📥 Baixar e Enviar Relatório</button>
+    <div class="text-center">
+      <button type="button" class="btn btn-acao w-100 mt-3" id="baixarExcel">
+        Baixar Relatório e Enviar por E-mail
+      </button>
+    </div>
   </div>
 
-<script>
-  emailjs.init("WddODLBw11FUrjP-q"); // Public Key
+  <script>
+    emailjs.init("WddODLBw11FUrjP-q"); // Public Key EmailJS
 
-  let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
-  document.getElementById('nomeUsuario').innerText = usuarioLogado.nome;
-  document.getElementById('emailUsuario').innerText = usuarioLogado.email;
+    document.addEventListener("DOMContentLoaded", () => {
+      const usuario = JSON.parse(sessionStorage.getItem("usuarioLogado"));
+      if (!usuario) {
+        Swal.fire("Erro", "Você precisa fazer login novamente.", "error");
+        window.location.href = "login.html";
+        return;
+      }
 
-  let materiais = [];
-  let obras = [];
-  let materiaisAdicionados = [];
+      document.getElementById("nomeUsuario").textContent = usuario.nome;
+      document.getElementById("emailUsuario").textContent = usuario.email;
 
-  // Carregar materiais em ordem alfabética
-  fetch('materiais.json')
-    .then(res => res.json())
-    .then(data => {
-      materiais = data.sort((a,b) => a.material.localeCompare(b.material));
-      const select = document.getElementById('material');
-      materiais.forEach(m => {
-        let option = document.createElement('option');
-        option.value = m.material;
-        option.textContent = m.material;
-        select.appendChild(option);
+      // Carregar Obras
+      fetch("obras.json")
+        .then(res => res.json())
+        .then(obras => {
+          obras
+            .filter(o => o.responsavel === usuario.email)
+            .forEach(o => {
+              const opt = document.createElement("option");
+              opt.value = o.nome;
+              opt.textContent = o.nome;
+              opt.dataset.centro = o.centroCusto;
+              document.getElementById("obra").appendChild(opt);
+            });
+        });
+
+      // Atualizar centro de custo ao mudar obra
+      document.getElementById("obra").addEventListener("change", e => {
+        const opt = e.target.selectedOptions[0];
+        document.getElementById("centroCusto").value = opt ? opt.dataset.centro : "";
+      });
+
+      // Carregar Materiais (ordenados)
+      fetch("materiais.json")
+        .then(res => res.json())
+        .then(materiais => {
+          materiais.sort((a,b) => a.nome.localeCompare(b.nome))
+            .forEach(m => {
+              const opt = document.createElement("option");
+              opt.value = m.nome;
+              opt.textContent = m.nome;
+              opt.dataset.und = m.und;
+              document.getElementById("material").appendChild(opt);
+            });
+        });
+
+      const lista = [];
+      const tabela = document.getElementById("listaMateriais");
+
+      // Adicionar Material
+      function adicionarMaterial() {
+        const mat = document.getElementById("material");
+        const qtd = document.getElementById("quantidade");
+
+        if (!mat.value || !qtd.value) {
+          Swal.fire("Aviso", "Selecione o material e informe a quantidade!", "warning");
+          return;
+        }
+
+        lista.push({
+          nome: mat.value,
+          und: mat.selectedOptions[0].dataset.und,
+          qtd: qtd.value
+        });
+
+        atualizarTabela();
+        qtd.value = "";
+        qtd.focus();
+      }
+
+      document.getElementById("addMaterial").addEventListener("click", adicionarMaterial);
+      document.getElementById("quantidade").addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          adicionarMaterial();
+        }
+      });
+
+      function atualizarTabela() {
+        tabela.innerHTML = "";
+        lista.forEach((item, i) => {
+          tabela.innerHTML += `
+            <tr>
+              <td>${item.nome}</td>
+              <td>${item.und}</td>
+              <td>${item.qtd}</td>
+              <td><button class="btn btn-sm btn-danger" onclick="remover(${i})">Excluir</button></td>
+            </tr>`;
+        });
+      }
+
+      window.remover = i => {
+        lista.splice(i,1);
+        atualizarTabela();
+      };
+
+      // Baixar Excel + Enviar por Email
+      document.getElementById("baixarExcel").addEventListener("click", () => {
+        if (!document.getElementById("obra").value || !document.getElementById("localEntrega").value || !document.getElementById("prazoEntrega").value || lista.length === 0) {
+          Swal.fire("Aviso", "Preencha todos os campos e adicione pelo menos 1 material!", "warning");
+          return;
+        }
+
+        const ws_data = [
+          ["Solicitante", usuario.nome],
+          ["Email", usuario.email],
+          ["Obra", document.getElementById("obra").value],
+          ["Centro de Custo", document.getElementById("centroCusto").value],
+          ["Local de Entrega", document.getElementById("localEntrega").value],
+          ["Prazo Limite de Entrega", document.getElementById("prazoEntrega").value],
+          ["Data da Geração", new Date().toLocaleDateString()],
+          [],
+          ["Material", "UND", "Quantidade"],
+          ...lista.map(i => [i.nome, i.und, i.qtd])
+        ];
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(ws_data);
+        XLSX.utils.book_append_sheet(wb, ws, "Relatório");
+
+        const nomeArquivo = `Solicitacao_${usuario.nome}_${Date.now()}.xlsx`;
+        XLSX.writeFile(wb, nomeArquivo);
+
+        // Enviar por EmailJS
+        emailjs.send("service_fzht86y","template_wz0ywdo",{
+          nome: usuario.nome,
+          from_email: usuario.email,
+          obra: document.getElementById("obra").value,
+          data: new Date().toLocaleDateString(),
+          numero: Date.now(),
+          nome_arquivo: nomeArquivo
+        }).then(() => {
+          Swal.fire("Sucesso!", "E-mail com o relatório de compras enviado com sucesso!", "success");
+        }).catch(err => {
+          console.error("Erro no EmailJS:", err);
+          Swal.fire("Erro", "Falha ao enviar o e-mail.", "error");
+        });
       });
     });
-
-  // Carregar obras do usuário
-  fetch('obras.json')
-    .then(res => res.json())
-    .then(data => {
-      obras = data;
-      const select = document.getElementById('obra');
-      let obrasUsuario = obras.filter(o => o.responsavel === usuarioLogado.email);
-      if (obrasUsuario.length > 0) {
-        obrasUsuario.forEach(o => {
-          let option = document.createElement('option');
-          option.value = o.nome;
-          option.textContent = o.nome;
-          select.appendChild(option);
-        });
-        select.onchange = () => {
-          let obra = obrasUsuario.find(o => o.nome === select.value);
-          document.getElementById('centroCusto').value = obra ? obra.centroCusto : '';
-        };
-      }
-    });
-
-  // Adicionar material
-  function adicionarMaterial() {
-    const material = document.getElementById('material').value;
-    const qtd = document.getElementById('quantidade').value;
-    const unidade = materiais.find(m => m.material === material)?.und || '';
-
-    if (!material || !qtd) {
-      Swal.fire('Erro', 'Preencha material e quantidade!', 'error');
-      return;
-    }
-
-    materiaisAdicionados.push({material, qtd, unidade});
-    atualizarTabela();
-    document.getElementById('quantidade').value = '';
-    document.getElementById('quantidade').focus();
-  }
-
-  // Atualizar tabela
-  function atualizarTabela() {
-    const tbody = document.querySelector('#tabelaMateriais tbody');
-    tbody.innerHTML = '';
-    materiaisAdicionados.forEach((m, i) => {
-      tbody.innerHTML += `
-        <tr>
-          <td>${m.material}</td>
-          <td>${m.unidade}</td>
-          <td>${m.qtd}</td>
-          <td><span class="remove-btn" onclick="removerMaterial(${i})">❌</span></td>
-        </tr>`;
-    });
-  }
-
-  function removerMaterial(index) {
-    materiaisAdicionados.splice(index, 1);
-    atualizarTabela();
-  }
-
-  // Gerar Excel e enviar email
-  function gerarEEnviar() {
-    if (materiaisAdicionados.length === 0) {
-      Swal.fire('Erro', 'Adicione pelo menos um material!', 'error');
-      return;
-    }
-
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet([
-      ["Solicitante", usuarioLogado.nome],
-      ["Email", usuarioLogado.email],
-      ["Obra", document.getElementById('obra').value],
-      ["Centro de Custo", document.getElementById('centroCusto').value],
-      ["Local de Entrega", document.getElementById('localEntrega').value],
-      ["Prazo Limite de Entrega", document.getElementById('prazo').value],
-      ["Data da Geração", new Date().toLocaleDateString()],
-      [],
-      ["Material","UND","Quantidade"],
-      ...materiaisAdicionados.map(m => [m.material, m.unidade, m.qtd])
-    ]);
-    XLSX.utils.book_append_sheet(wb, ws, "Solicitação");
-
-    const nomeArquivo = `Solicitacao_${usuarioLogado.nome}_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(wb, nomeArquivo);
-
-    emailjs.send("service_fzht86y", "template_wz0ywdo", {
-      nome: usuarioLogado.nome,
-      from_email: usuarioLogado.email,
-      obra: document.getElementById('obra').value,
-      data: new Date().toLocaleDateString(),
-      numero: Math.floor(Math.random()*10000),
-      nome_arquivo: nomeArquivo,
-      arquivo_de_palavras: nomeArquivo
-    }).then(() => {
-      Swal.fire('Sucesso', 'E-mail com o relatório de compras enviado com sucesso!', 'success');
-    }).catch(err => {
-      Swal.fire('Erro', 'Falha ao enviar e-mail!', 'error');
-    });
-  }
-</script>
+  </script>
 </body>
 </html>
