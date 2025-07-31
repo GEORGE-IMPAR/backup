@@ -23,21 +23,6 @@
     <label>Quantidade:</label><br>
     <input type="number" id="quantidade" required><br><br>
 
-    <button type="button" id="adicionarMaterial">Adicionar</button>
-
-    <div id="listaMateriais" style="margin-top:20px;">
-      <table id="tabelaMateriais" border="1" style="width:100%; border-collapse: collapse; text-align:left;">
-        <thead>
-          <tr>
-            <th>Material</th>
-            <th>Quantidade</th>
-            <th>Ação</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div><br>
-
     <label>Data limite de entrega:</label><br>
     <input type="date" id="dataLimite" required><br><br>
 
@@ -59,8 +44,6 @@
   <div id="relatorio"></div>
 
   <script>
-    let materiaisSelecionados = [];
-
     async function loadJSON(file) {
       const url = window.location.origin + "/" + file;
       try {
@@ -91,6 +74,7 @@
 
       const obraSelect = document.getElementById("obraSelect");
       obraSelect.innerHTML = "<option value=''>Selecione uma obra...</option>";
+
       obrasUsuario.forEach(o => {
         const opt = document.createElement("option");
         opt.value = o.Obras;
@@ -116,68 +100,29 @@
       });
     }
 
-    function atualizarTabela() {
-      const tbody = document.querySelector("#tabelaMateriais tbody");
-      tbody.innerHTML = "";
-
-      materiaisSelecionados.forEach((item, index) => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-          <td>${item.material}</td>
-          <td>${item.quantidade}</td>
-          <td><button type="button" onclick="removerMaterial(${index})">❌</button></td>
-        `;
-        tbody.appendChild(row);
-      });
-    }
-
-    function removerMaterial(index) {
-      materiaisSelecionados.splice(index, 1);
-      atualizarTabela();
-    }
-
-    document.getElementById("adicionarMaterial").addEventListener("click", () => {
-      const material = document.getElementById("material").value;
-      const quantidade = document.getElementById("quantidade").value;
-
-      if (!material || !quantidade) {
-        alert("Selecione o material e informe a quantidade!");
-        return;
-      }
-
-      materiaisSelecionados.push({ material, quantidade });
-      atualizarTabela();
-
-      document.getElementById("material").value = "";
-      document.getElementById("quantidade").value = "";
-    });
-
     function gerarPrevia() {
       const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
       const obra = document.getElementById("obraSelect").value;
+      const material = document.getElementById("material").value;
+      const quantidade = document.getElementById("quantidade").value;
       const dataLimite = document.getElementById("dataLimite").value;
       const centro = document.getElementById("centroCusto").value;
       const localEntrega = document.getElementById("localEntrega").value;
 
-      if (!obra || materiaisSelecionados.length === 0 || !dataLimite || !centro || !localEntrega) {
-        alert("Preencha todos os campos e adicione ao menos um material!");
+      if (!obra || !material || !quantidade || !dataLimite || !centro || !localEntrega) {
+        alert("Preencha todos os campos para gerar a prévia!");
         return;
       }
-
-      let materiaisHtml = "<ul>";
-      materiaisSelecionados.forEach(item => {
-        materiaisHtml += `<li>${item.material} — ${item.quantidade}</li>`;
-      });
-      materiaisHtml += "</ul>";
 
       document.getElementById("relatorio").innerHTML = `
         <h4>Solicitação de Materiais</h4>
         <p><b>Solicitante:</b> ${usuario.Nome}</p>
         <p><b>Obra:</b> ${obra}</p>
+        <p><b>Material:</b> ${material}</p>
+        <p><b>Quantidade:</b> ${quantidade}</p>
         <p><b>Data limite de entrega:</b> ${dataLimite}</p>
         <p><b>Centro de Custo:</b> ${centro}</p>
         <p><b>Local de entrega:</b> ${localEntrega}</p>
-        <p><b>Materiais:</b> ${materiaisHtml}</p>
       `;
     }
 
