@@ -2,30 +2,138 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Solicitação de Material</title>
+  <title>Solicitação de Materiais</title>
+  <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.2.1/docx.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init("SEU_USER_ID"); // substitua pelo seu userID do EmailJS
+    })();
+  </script>
 </head>
 <body>
-  <h2>Solicitação de Material</h2>
-  <select id="obra">
-    <option value="">Selecione uma obra</option>
-  </select>
-  <select id="entrega">
-    <option value="">Selecione a entrega</option>
-    <option value="Impar">Impar</option>
-    <option value="Cliente">Cliente</option>
-  </select>
-  <div id="materiais">
-    <div class="linha-material">
-      <input class="material" placeholder="Material">
-      <input class="quantidade" type="number" placeholder="Qtd">
-    </div>
-  </div>
+  <h2>Solicitação de Materiais</h2>
+  <div id="usuarioInfo"></div>
+
+  <label for="obraSelect">Obra:</label>
+  <select id="obraSelect"></select><br><br>
+
+  <label for="material">Material:</label>
+  <select id="material"></select><br><br>
+
+  <label for="quantidade">Quantidade:</label>
+  <input id="quantidade" type="number" min="1"><br><br>
+
+  <table id="tabelaMateriais" border="1">
+    <tr>
+      <th>Material</th>
+      <th>Quantidade</th>
+      <th>Ação</th>
+    </tr>
+  </table>
+  <br>
+
+  <label for="dataEntrega">Data limite de entrega:</label>
+  <input type="date" id="dataEntrega"><br><br>
+
+  <label for="centroCusto">Centro de Custo:</label>
+  <input type="text" id="centroCusto" readonly><br><br>
+
+  <label for="localEntrega">Local de entrega:</label>
+  <input type="text" id="localEntrega" value="Impar"><br><br>
+
   <button type="button" id="btnEnviarSolicitacao">
-    Gerar solicitação de material e enviar por e-mail
+    Gerar Prévia, Word e Enviar E-mail
   </button>
 
+  <h3>Pré-visualização do Relatório</h3>
+  <div id="preview"></div>
+
   <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const btnEnviar = document.getElementById("btnEnviarSolicitacao");
+
+      if (btnEnviar) {
+        btnEnviar.addEventListener("click", async () => {
+          const material = document.getElementById("material").value;
+          const quantidade = document.getElementById("quantidade").value;
+          const tabela = document.getElementById("tabelaMateriais");
+
+          // 1. Se material e quantidade preenchidos → adiciona à tabela
+          if (material && quantidade) {
+            const linha = tabela.insertRow();
+            linha.classList.add("linha-material");
+
+            const cellMaterial = linha.insertCell(0);
+            const cellQtd = linha.insertCell(1);
+            const cellAcao = linha.insertCell(2);
+
+            const inputMat = document.createElement("input");
+            inputMat.value = material;
+            inputMat.classList.add("material");
+            inputMat.readOnly = true;
+            cellMaterial.appendChild(inputMat);
+
+            const inputQtd = document.createElement("input");
+            inputQtd.value = quantidade;
+            inputQtd.classList.add("quantidade");
+            inputQtd.readOnly = true;
+            cellQtd.appendChild(inputQtd);
+
+            const btnExcluir = document.createElement("button");
+            btnExcluir.innerText = "❌";
+            btnExcluir.onclick = () => tabela.deleteRow(linha.rowIndex);
+            cellAcao.appendChild(btnExcluir);
+
+            console.log(`✅ Material adicionado: ${material} - ${quantidade}`);
+          }
+
+          // 2. Coletar materiais da tabela
+          const materiais = Array.from(document.querySelectorAll(".linha-material"))
+            .map(linha => `${linha.querySelector(".material").value} — ${linha.querySelector(".quantidade").value}`)
+            .join("\n");
+
+          if (!materiais) {
+            alert("⚠️ Nenhum material adicionado!");
+            return;
+          }
+
+          // 3. Atualizar pré-visualização
+          document.getElementById("preview").innerText =
+            `Solicitação de Materiais\nSolicitante: ${document.getElementById("usuarioInfo").innerText}\n` +
+            `Obra: ${document.getElementById("obraSelect").selectedOptions[0]?.textContent}\n` +
+            `Data limite de entrega: ${document.getElementById("dataEntrega").value}\n` +
+            `Centro de Custo: ${document.getElementById("centroCusto").value}\n` +
+            `Local de entrega: ${document.getElementById("localEntrega").value}\n\nMateriais:\n${materiais}`;
+
+          // 4. Gerar Word (se sua função existir)
+          if (typeof gerarWordEEnviar === "function") {
+            await gerarWordEEnviar();
+          }
+
+          // 5. Enviar via EmailJS
+          const params = {
+            solicitante: document.getElementById("usuarioInfo").innerText,
+            obra: document.getElementById("obraSelect").selectedOptions[0]?.textContent,
+            centroCusto: document.getElementById("centroCusto").value,
+            entrega: document.getElementById("dataEntrega").value,
+            localEntrega: document.getElementById("localEntrega").value,
+            materiais: materiais
+          };
+
+          emailjs.send("SEU_SERVICE_ID", "SEU_TEMPLATE_ID", params)
+            .then(resp => {
+              alert("✅ Solicitação enviada e Word gerado com sucesso!");
+              console.log("Email enviado:", resp);
+            })
+            .catch(err => {
+              alert("❌ Falha ao enviar o e-mail.");
+              console.error("Erro:", err);
+            });
+        });
+      }
+    });
+  </script>
 </body>
 </html>
