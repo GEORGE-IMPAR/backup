@@ -64,7 +64,6 @@
       if (!response.ok) throw new Error("Erro ao carregar obras");
       const obras = await response.json();
 
-      // Filtro tolerante (aceita "responsável" ou "responsavel")
       const obrasUsuario = obras.filter(o => {
         const obraResp = (o.responsável || o.responsavel || "").trim().toLowerCase();
         const userResp = (usuario.responsável || usuario.responsavel || "").trim().toLowerCase();
@@ -75,18 +74,13 @@
       console.log("DEBUG LOGIN >>> Obras encontradas:", obrasUsuario);
 
       if (!obrasUsuario || obrasUsuario.length === 0) {
-        if (confirm("Usuário não possui obras associadas. Clique em OK para voltar ao login.")) {
-          localStorage.clear();
-          window.location.href = "login.html";
-        }
+        alert("Usuário não possui obras associadas.");
+        localStorage.clear();
         return;
       }
 
-      // Salva dados no localStorage
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
       localStorage.setItem("obrasUsuario", JSON.stringify(obrasUsuario));
-
-      // Já salva o centro de custo da primeira obra
       localStorage.setItem("centroCustoPadrao", obrasUsuario[0].CentroCusto);
 
       window.location.href = "solicitacao.html";
