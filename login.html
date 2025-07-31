@@ -1,1 +1,117 @@
-<!-- login.html atualizado -->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP Ímpar - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #1f3b77, #4a69bd);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .login-container {
+      background: white;
+      width: 95%;
+      max-width: 400px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      animation: fadeIn 0.6s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    h2 { text-align: center; color: #1f3b77; margin-bottom: 25px; }
+    input {
+      width: 100%; padding: 12px; margin-bottom: 15px;
+      border-radius: 8px; border: 1px solid #ccc;
+      font-size: 15px; box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+    input:focus {
+      border-color: #1f3b77;
+      box-shadow: 0 0 6px rgba(31,59,119,0.5);
+      transform: scale(1.02);
+    }
+    .password-container { position: relative; }
+    .toggle-eye {
+      position: absolute; right: 15px; top: 50%;
+      transform: translateY(-50%); cursor: pointer;
+      font-size: 18px; color: #666;
+    }
+    button {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, #1f3b77, #4a69bd);
+      color: white; font-weight: bold;
+      border: none; border-radius: 8px; font-size: 16px;
+      cursor: pointer; transition: all 0.3s ease;
+    }
+    button:hover {
+      background: linear-gradient(135deg, #152a55, #3a57a3);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transform: scale(1.03);
+    }
+    button:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Digite seu e-mail" required>
+      <div class="password-container">
+        <input type="password" id="senha" placeholder="Digite sua senha" required>
+        <span id="togglePassword" class="toggle-eye">👁️</span>
+      </div>
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <script>
+    document.querySelector("#togglePassword").addEventListener("click", () => {
+      const senha = document.querySelector("#senha");
+      senha.type = senha.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+
+      if (!email || !senha) {
+        Swal.fire('Atenção', 'Preencha e-mail e senha!', 'warning');
+        return;
+      }
+
+      if (email === "teste@empresa.com" && senha === "123456") {
+        const usuario = {
+          nome: "Cristiano de Oliveira Beys",
+          email: email,
+          obras: [
+            { nome: "AUDITÓRIO PRAIA GRANDE", centroCusto: "OBRA-1023" },
+            { nome: "ESCOLA MODELO", centroCusto: "OBRA-2045" }
+          ]
+        };
+        if (usuario.obras.length === 0) {
+          Swal.fire('Erro', 'Você não possui nenhuma obra associada.', 'error')
+            .then(() => location.reload());
+          return;
+        }
+        localStorage.setItem("usuario", JSON.stringify(usuario));
+        Swal.fire('Sucesso', 'Login realizado!', 'success')
+          .then(() => window.location.href = "solicitacao.html");
+      } else {
+        Swal.fire('Erro', 'E-mail ou senha incorretos.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

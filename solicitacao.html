@@ -1,1 +1,109 @@
-<!-- solicitacao.html atualizado -->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP Ímpar - Solicitação</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { font-family: 'Roboto', sans-serif; background: linear-gradient(135deg, #1f3b77, #4a69bd);
+      margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .container { background: white; width: 100%; max-width: 600px; padding: 20px; border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15); animation: fadeIn 0.6s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px);} to { opacity: 1; transform: translateY(0);} }
+    h2 { text-align: center; color: #1f3b77; margin-bottom: 20px; }
+    label { font-weight: 600; display: block; margin-top: 10px; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 5px;
+      border-radius: 8px; border: 1px solid #ccc; transition: all 0.3s ease; }
+    input:focus, select:focus { border-color: #1f3b77; box-shadow: 0 0 6px rgba(31,59,119,0.5); transform: scale(1.02); }
+    input[readonly], select:disabled { background: #f1f1f1; color: #555; }
+    button { background: linear-gradient(135deg, #1f3b77, #4a69bd); color: white; font-weight: bold;
+      cursor: pointer; border: none; border-radius: 8px; margin-top: 15px; font-size: 16px; transition: all 0.3s ease; }
+    button:hover { background: linear-gradient(135deg, #152a55, #3a57a3);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2); transform: scale(1.03); }
+    button:active { transform: scale(0.97); }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    .btn-remover { background: none; border: none; color: red; font-weight: bold; cursor: pointer; }
+    .btn-remover:hover { color: darkred; transform: scale(1.2); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Solicitação de Materiais</h2>
+    <p><strong>Nome:</strong> <span id="nomeUsuario"></span></p>
+    <p><strong>E-mail:</strong> <span id="emailUsuario"></span></p>
+    <label for="obra">Obra</label>
+    <select id="obra" required></select>
+    <label for="centroCusto">Centro de Custo</label>
+    <input type="text" id="centroCusto" readonly>
+    <label for="localEntrega">Local de Entrega</label>
+    <select id="localEntrega" required>
+      <option value="" disabled selected>Selecione a entrega...</option>
+      <option value="Depósito Central">Depósito Central</option>
+      <option value="Obra">Entrega na Obra</option>
+    </select>
+    <label for="material">Material</label>
+    <select id="material" required>
+      <option value="" disabled selected>Selecione um material...</option>
+      <option value="TUBO DE COBRE 1/4" data-und="M">TUBO DE COBRE 1/4</option>
+      <option value="CIMENTO 50KG" data-und="Kg">CIMENTO 50KG</option>
+    </select>
+    <label for="quantidade">Quantidade</label>
+    <input type="number" id="quantidade" placeholder="Digite a quantidade" required>
+    <button type="button" onclick="adicionarMaterial()">Adicionar Material</button>
+    <table id="tabelaMateriais">
+      <thead><tr><th>Material</th><th>UND</th><th>Qtd</th><th>Ação</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button id="btnExcel">📊 Baixar Relatório Excel</button>
+  </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const usuario = JSON.parse(localStorage.getItem("usuario"));
+      if (!usuario) {
+        Swal.fire('Erro', 'Sessão expirada. Faça login novamente.', 'error')
+          .then(() => window.location.href = "login.html");
+        return;
+      }
+      document.getElementById("nomeUsuario").innerText = usuario.nome;
+      document.getElementById("emailUsuario").innerText = usuario.email;
+      const obraSelect = document.getElementById("obra");
+      obraSelect.innerHTML = '<option disabled selected>Selecione a obra...</option>';
+      usuario.obras.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o.nome;
+        opt.textContent = o.nome;
+        opt.dataset.cc = o.centroCusto;
+        obraSelect.appendChild(opt);
+      });
+      obraSelect.addEventListener("change", function() {
+        document.getElementById("centroCusto").value =
+          this.options[this.selectedIndex].dataset.cc;
+      });
+    });
+    function adicionarMaterial() {
+      const matSel = document.getElementById("material");
+      const material = matSel.value;
+      const und = matSel.options[matSel.selectedIndex]?.dataset.und || '';
+      const quantidade = document.getElementById("quantidade").value;
+      if (!material || !quantidade) {
+        Swal.fire('Atenção', 'Selecione um material e informe a quantidade.', 'warning');
+        return;
+      }
+      const linha = document.createElement("tr");
+      linha.classList.add("fade-in");
+      linha.innerHTML = `<td>${material}</td><td>${und}</td><td>${quantidade}</td>
+        <td><button class="btn-remover" onclick="removerLinha(this)">X</button></td>`;
+      document.querySelector("#tabelaMateriais tbody").appendChild(linha);
+      document.getElementById("quantidade").value = "";
+    }
+    function removerLinha(btn) {
+      const row = btn.closest('tr');
+      row.classList.add("fade-out");
+      setTimeout(() => row.remove(), 400);
+    }
+  </script>
+</body>
+</html>
