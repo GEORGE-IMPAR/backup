@@ -9,8 +9,9 @@
   <h2>Login - ERP Impar</h2>
   <form id="loginForm" autocomplete="off">
     <label>Email:</label><br>
-    <input type="email" id="usuarioEmail" name="usuarioEmail" list="usuariosList" required autocomplete="new-email">
-    <datalist id="usuariosList"></datalist><br><br>
+    <select id="usuarioEmail" required>
+      <option value="">Selecione um usuário...</option>
+    </select><br><br>
 
     <label>Senha:</label><br>
     <input type="password" id="usuarioSenha" name="usuarioSenha" required autocomplete="new-password"><br><br>
@@ -29,12 +30,13 @@
       const usuarios = await response.json();
       usuariosCache = usuarios;
 
-      const datalist = document.getElementById("usuariosList");
-      datalist.innerHTML = "";
+      const userSelect = document.getElementById("usuarioEmail");
+      userSelect.innerHTML = "<option value=''>Selecione um usuário...</option>";
       usuarios.forEach(u => {
         const opt = document.createElement("option");
         opt.value = u.Email.trim();
-        datalist.appendChild(opt);
+        opt.textContent = u.Email.trim();
+        userSelect.appendChild(opt);
       });
     } catch (err) {
       console.error("Erro ao carregar usuários:", err);

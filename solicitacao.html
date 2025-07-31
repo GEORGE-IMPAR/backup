@@ -16,8 +16,9 @@
     </select><br><br>
 
     <label>Material:</label><br>
-    <input type="text" id="material" list="materiaisList" placeholder="Selecione um material..." required>
-    <datalist id="materiaisList"></datalist><br><br>
+    <select id="material" required>
+      <option value="">Selecione um material...</option>
+    </select><br><br>
 
     <label>Quantidade:</label><br>
     <input type="number" id="quantidade" required><br><br>
@@ -29,11 +30,11 @@
     <input type="text" id="centroCusto" readonly placeholder="Centro de custo será definido pela obra" autocomplete="off"><br><br>
 
     <label>Local de entrega:</label><br>
-    <input type="text" id="localEntrega" list="localEntregaList" placeholder="Selecione a entrega..." required autocomplete="off">
-    <datalist id="localEntregaList">
-      <option value="Impar">
-      <option value="Cliente">
-    </datalist><br><br>
+    <select id="localEntrega" required>
+      <option value="">Selecione a entrega...</option>
+      <option value="Impar">Impar</option>
+      <option value="Cliente">Cliente</option>
+    </select><br><br>
 
     <button type="button" id="gerarPrevia">Gerar Prévia</button>
     <button type="button" id="baixarWord">Baixar Relatório em Word</button>
@@ -89,11 +90,13 @@
 
       const materiais = await loadJSON("materiais.json");
       materiais.sort((a, b) => a.MATERIAIS.localeCompare(b.MATERIAIS, 'pt-BR'));
-      const datalist = document.getElementById("materiaisList");
+      const materialSelect = document.getElementById("material");
+      materialSelect.innerHTML = "<option value=''>Selecione um material...</option>";
       materiais.forEach(m => {
         const opt = document.createElement("option");
         opt.value = m.MATERIAIS;
-        datalist.appendChild(opt);
+        opt.textContent = m.MATERIAIS;
+        materialSelect.appendChild(opt);
       });
     }
 
