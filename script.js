@@ -1,87 +1,67 @@
-document.addEventListener("DOMContentLoaded", async () => {
-  console.log("🚀 Iniciando script da solicitação...");
+(function(){
+  emailjs.init("WddODLBw11FUrjP-q"); // Public Key
+})();
 
-  const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
-  const obrasUsuario = JSON.parse(localStorage.getItem("obrasUsuario")) || [];
-  console.log("👤 Usuário logado:", usuario);
-  console.log("📌 Obras carregadas do localStorage:", obrasUsuario);
+document.getElementById("btnEnviarSolicitacao").addEventListener("click", gerarWordEEnviar);
 
-  if (!usuario) {
-    alert("Nenhum usuário logado. Faça login novamente.");
-    window.location.href = "login.html";
-    return;
-  }
+async function gerarWordEEnviar() {
+  const { Document, Packer, Paragraph, TextRun } = docx;
 
-  // Mostrar info do usuário
-  const infoDiv = document.getElementById("usuarioInfo");
-  if (infoDiv) {
-    infoDiv.innerHTML = `
-      <strong>Usuário:</strong> ${usuario.Nome} <br>
-      <strong>Email:</strong> ${usuario.Email}
-    `;
-    console.log("✅ Usuário exibido na tela.");
-  } else {
-    console.warn("⚠️ Elemento #usuarioInfo não encontrado.");
-  }
+  const usuarioLogado = sessionStorage.getItem("usuarioNome") || "Usuário Desconhecido";
+  const emailLogado   = sessionStorage.getItem("usuarioEmail") || "sememail@impar.com";
+  const obraSelecionada = document.getElementById("obra").value || "Não informado";
+  const entregaSelecionada = document.getElementById("entrega").value || "Não informado";
+  const dataSolicitacao = new Date().toLocaleDateString('pt-BR').replace(/\//g, '');
+  const numeroSolicitacao = Math.floor(Math.random() * 10000);
 
-  // Campo centro de custo
-  const centroCustoInput = document.getElementById("centroCusto");
-  if (centroCustoInput) {
-    centroCustoInput.readOnly = true;
-  } else {
-    console.warn("⚠️ Campo #centroCusto não encontrado.");
-  }
+  const nomeArquivo = `SOLICITACAO_MATERIAIS_${usuarioLogado.replace(/\s+/g, '_')}_${dataSolicitacao}_${numeroSolicitacao}.docx`;
 
-  // Preencher obras
-  const obraSelect = document.getElementById("obraSelect");
-  if (!obraSelect) {
-    console.error("❌ Select #obraSelect não encontrado no HTML!");
-  } else {
-    obraSelect.innerHTML = "<option value=''>Selecione uma obra...</option>";
+  const doc = new Document({
+    sections: [{
+      children: [
+        new Paragraph({ children: [new TextRun({ text: "SOLICITAÇÃO DE MATERIAIS", bold: true, size: 28 })] }),
+        new Paragraph("Solicitante: " + usuarioLogado),
+        new Paragraph("Email: " + emailLogado),
+        new Paragraph("Obra: " + obraSelecionada),
+        new Paragraph("Local de entrega: " + entregaSelecionada),
+        new Paragraph("Data: " + dataSolicitacao),
+        new Paragraph("Número da Solicitação: " + numeroSolicitacao),
+        new Paragraph(" "),
+        new Paragraph("Itens Solicitados:"),
+        ...Array.from(document.querySelectorAll(".linha-material")).map(linha => 
+          new Paragraph(
+            `${linha.querySelector(".material").value} - Quantidade: ${linha.querySelector(".quantidade").value}`
+          )
+        )
+      ]
+    }]
+  });
 
-    if (obrasUsuario.length > 0) {
-      obrasUsuario.forEach((o) => {
-        const opt = document.createElement("option");
-        opt.value = o["Centro de Custo"];
-        opt.textContent = o.Obras;
-        obraSelect.appendChild(opt);
-      });
-      console.log("✅ Obras carregadas no select:", obrasUsuario.length);
+  const blob = await Packer.toBlob(doc);
+  const base64Word = await blobToBase64(blob);
 
-      obraSelect.addEventListener("change", () => {
-        const selectedObra = obrasUsuario.find(o => o["Centro de Custo"] === obraSelect.value);
-        if (selectedObra && centroCustoInput) {
-          centroCustoInput.value = selectedObra["Centro de Custo"];
-          console.log("🎯 Centro de Custo atualizado:", selectedObra["Centro de Custo"]);
-        }
-      });
-    } else {
-      console.warn("⚠️ Nenhuma obra encontrada para este usuário.");
-    }
-  }
+  emailjs.send("service_fzht86y", "template_wz0ywdo", {
+      nome: usuarioLogado,
+      from_email: emailLogado,
+      obra: obraSelecionada,
+      data: dataSolicitacao,
+      numero: numeroSolicitacao,
+      mensagem: "Segue em anexo a solicitação de materiais.",
+      arquivo_de_palavras: base64Word,
+      nome_arquivo: nomeArquivo
+  }).then(() => {
+      alert("✅ Solicitação enviada com sucesso!");
+  }, (error) => {
+      alert("❌ Erro ao enviar: " + JSON.stringify(error));
+      console.error(error);
+  });
+}
 
-  // Carregar materiais
-  try {
-    const respMateriais = await fetch("materiais.json");
-    if (!respMateriais.ok) throw new Error("Erro ao carregar materiais.json");
-    const materiais = await respMateriais.json();
-
-    const materialSelect = document.getElementById("material");
-    if (!materialSelect) {
-      console.error("❌ Select #material não encontrado no HTML!");
-    } else {
-      materialSelect.innerHTML = "<option value=''>Selecione um material...</option>";
-      materiais
-        .sort((a, b) => a.MATERIAIS.localeCompare(b.MATERIAIS, 'pt-BR'))
-        .forEach(m => {
-          const opt = document.createElement("option");
-          opt.value = m.MATERIAIS;
-          opt.textContent = m.MATERIAIS;
-          materialSelect.appendChild(opt);
-        });
-      console.log("✅ Materiais carregados:", materiais.length);
-    }
-  } catch (err) {
-    console.error("❌ Erro ao carregar materiais:", err);
-  }
-});
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
