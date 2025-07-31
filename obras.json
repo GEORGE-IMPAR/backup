@@ -1,97 +1,82 @@
-[
-  {
-    "responsavel": "DANIEL",
-    "obra": "AEMFLO",
-    "centroCusto": "AC1001"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "ARTISTI",
-    "centroCusto": "AC1002"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "ASTEL",
-    "centroCusto": "AC1003"
-  },
-  {
-    "responsavel": "CRISTIANO",
-    "obra": "AUDITÓRIO PRAIA GRANDE",
-    "centroCusto": "AC1004"
-  },
-  {
-    "responsavel": "CRISTIANO",
-    "obra": "BIOS FARMACEUTICA",
-    "centroCusto": "AC1005"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "CLINICA CERNE",
-    "centroCusto": "AC1006"
-  },
-  {
-    "responsavel": "CRISTIANO",
-    "obra": "COMBO FORQUILHINHA",
-    "centroCusto": "AC1007"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "FORUM ARAQUARI",
-    "centroCusto": "AC1008"
-  },
-  {
-    "responsavel": "CRISTIANO",
-    "obra": "FUSION",
-    "centroCusto": "AC1009"
-  },
-  {
-    "responsavel": "CRISTIANO",
-    "obra": "HOSPITAL PRAIA GRANDE",
-    "centroCusto": "AC1010"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "KUBOO",
-    "centroCusto": "AC1011"
-  },
-  {
-    "responsavel": "CRISTIANO",
-    "obra": "MELEIRO",
-    "centroCusto": "AC1012"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "RESIDENCIAL FABIANE E CARLOS",
-    "centroCusto": "AC1013"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "SOS AMBULATÓRIO",
-    "centroCusto": "AC1014"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "SOS COZINHA",
-    "centroCusto": "AC1015"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "SOS ISOLAMENTO",
-    "centroCusto": "AC1016"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "SOS ONCOLOGIA",
-    "centroCusto": "AC1017"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "SOS RECEPÇÃO CAFÉ",
-    "centroCusto": "AC1018"
-  },
-  {
-    "responsavel": "DANIEL",
-    "obra": "SOS SUBESTAÇÃO",
-    "centroCusto": "AC1019"
-  }
-]
+{
+  "DANIEL": [
+    {
+      "obra": "AEMFLO",
+      "centro_custo": "AC1001"
+    },
+    {
+      "obra": "ARTISTI",
+      "centro_custo": "AC1002"
+    },
+    {
+      "obra": "ASTEL",
+      "centro_custo": "AC1003"
+    },
+    {
+      "obra": "CLINICA CERNE",
+      "centro_custo": "AC1006"
+    },
+    {
+      "obra": "FORUM ARAQUARI",
+      "centro_custo": "AC1008"
+    },
+    {
+      "obra": "KUBOO",
+      "centro_custo": "AC1011"
+    },
+    {
+      "obra": "RESIDENCIAL FABIANE E CARLOS",
+      "centro_custo": "AC1013"
+    },
+    {
+      "obra": "SOS AMBULATÓRIO",
+      "centro_custo": "AC1014"
+    },
+    {
+      "obra": "SOS COZINHA",
+      "centro_custo": "AC1015"
+    },
+    {
+      "obra": "SOS ISOLAMENTO",
+      "centro_custo": "AC1016"
+    },
+    {
+      "obra": "SOS ONCOLOGIA",
+      "centro_custo": "AC1017"
+    },
+    {
+      "obra": "SOS RECEPÇÃO CAFÉ",
+      "centro_custo": "AC1018"
+    },
+    {
+      "obra": "SOS SUBESTAÇÃO",
+      "centro_custo": "AC1019"
+    }
+  ],
+  "CRISTIANO": [
+    {
+      "obra": "AUDITÓRIO PRAIA GRANDE",
+      "centro_custo": "AC1004"
+    },
+    {
+      "obra": "BIOS FARMACEUTICA",
+      "centro_custo": "AC1005"
+    },
+    {
+      "obra": "COMBO FORQUILHINHA",
+      "centro_custo": "AC1007"
+    },
+    {
+      "obra": "FUSION",
+      "centro_custo": "AC1009"
+    },
+    {
+      "obra": "HOSPITAL PRAIA GRANDE",
+      "centro_custo": "AC1010"
+    },
+    {
+      "obra": "MELEIRO",
+      "centro_custo": "AC1012"
+    }
+  ]
+}
