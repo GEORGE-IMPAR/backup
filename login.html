@@ -1,104 +1,51 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ERP Ímpar - Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
+  <title>Login - ERP Impar</title>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
-    body { font-family: 'Roboto', sans-serif; background: linear-gradient(135deg, #1f3b77, #4a69bd);
-      display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-    .login-container { background: white; width: 95%; max-width: 400px; padding: 30px;
-      border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
-    h2 { text-align: center; color: #1f3b77; margin-bottom: 25px; }
-    select, input { width: 100%; padding: 12px; margin-bottom: 15px;
-      border-radius: 8px; border: 1px solid #ccc; font-size: 15px; box-sizing: border-box; }
-    .password-container { position: relative; display: flex; align-items: center; }
-    .password-container input { padding-right: 40px; }
-    .toggle-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      cursor: pointer; font-size: 18px; color: #666; }
-    button { width: 100%; padding: 12px; background: linear-gradient(135deg, #1f3b77, #4a69bd);
-      color: white; font-weight: bold; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    body {margin:0;padding:0;font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a3c7c,#2a5298);height:100vh;display:flex;justify-content:center;align-items:center;}
+    .login-container{background:#fff;padding:30px;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.2);width:100%;max-width:400px;animation:fadeIn .8s ease-in-out;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+    h2{text-align:center;color:#1a3c7c;margin-bottom:25px;}
+    label{font-weight:bold;margin-top:12px;display:block;color:#333;}
+    select,input{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #ccc;font-size:14px;transition:all .3s;}
+    select:focus,input:focus{outline:none;border-color:#1a3c7c;box-shadow:0 0 5px rgba(26,60,124,0.4);}
+    .password-container{position:relative;}
+    .password-container input{padding-right:40px;}
+    .toggle-password{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;color:#666;transition:.3s;}
+    .toggle-password:hover{color:#1a3c7c;}
+    .btn{margin-top:20px;width:100%;padding:12px;font-size:16px;font-weight:bold;color:white;background:#1a3c7c;border:none;border-radius:8px;cursor:pointer;transition:.3s;}
+    .btn:hover{background:#142c5c;transform:translateY(-2px);}
   </style>
 </head>
 <body>
   <div class="login-container">
     <h2>Login</h2>
-    <form id="loginForm">
-      <label for="usuario">Usuário:</label>
-      <select id="usuario" required>
-        <option value="" disabled selected>Selecione o usuário...</option>
-      </select>
-      <label for="senha">Senha:</label>
-      <div class="password-container">
-        <input type="password" id="senha" placeholder="Digite sua senha" required>
-        <span id="togglePassword" class="toggle-eye">👁️</span>
-      </div>
-      <button type="submit">Entrar</button>
-    </form>
+    <label for="usuario">Usuário:</label>
+    <select id="usuario">
+      <option value="">Selecione o usuário...</option>
+    </select>
+    <label for="senha">Senha:</label>
+    <div class="password-container">
+      <input type="password" id="senha" placeholder="Digite sua senha">
+      <span class="toggle-password" onclick="toggleSenha()">👁️</span>
+    </div>
+    <button class="btn" onclick="login()">Entrar</button>
   </div>
-
   <script>
-    let usuarios = [];
-    fetch("usuarios.json")
-      .then(resp => {
-        if (!resp.ok) throw new Error("Erro ao carregar usuarios.json");
-        return resp.json();
-      })
-      .then(data => {
-        usuarios = data;
-        const selectUsuario = document.getElementById("usuario");
-        usuarios.forEach(u => {
-          const opt = document.createElement("option");
-          opt.value = u.email;
-          opt.textContent = u.nome;
-          selectUsuario.appendChild(opt);
-        });
-      })
-      .catch(err => {
-        Swal.fire('Erro', 'Não foi possível carregar a lista de usuários.', 'error');
-      });
-
-    document.querySelector("#togglePassword").addEventListener("click", () => {
-      const senha = document.querySelector("#senha");
-      const toggle = document.querySelector("#togglePassword");
-      if (senha.type === "password") {
-        senha.type = "text";
-        toggle.textContent = "🙈";
-      } else {
-        senha.type = "password";
-        toggle.textContent = "👁️";
-      }
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      const email = document.getElementById("usuario").value;
-      const senha = document.getElementById("senha").value;
-      const usuario = usuarios.find(u => u.email === email && u.senha === senha);
-
-      if (!usuario) {
-        Swal.fire('Erro', 'Usuário ou senha incorretos.', 'error');
-        return;
-      }
-
-      fetch("obras.json")
-        .then(resp => resp.json())
-        .then(obras => {
-          const obrasUsuario = obras.filter(o => o.responsavel === usuario.responsavel);
-          if (obrasUsuario.length === 0) {
-            Swal.fire('Erro', 'Você não possui nenhuma obra associada.', 'error')
-              .then(() => location.reload());
-            return;
-          }
-
-          usuario.obras = obrasUsuario;
-          localStorage.setItem("usuario", JSON.stringify(usuario));
-          Swal.fire('Sucesso', 'Login realizado!', 'success')
-            .then(() => window.location.href = "solicitacao.html");
-        });
-    });
+    const usuarios=[{nome:"Daniel Pires Strack",email:"daniel@imparsistemas.com",senha:"1234",obras:["ASTEL"]},{nome:"Silvio",email:"silvio@imparsistemas.com",senha:"abcd",obras:[]}];
+    const usuarioSelect=document.getElementById("usuario");
+    usuarios.forEach(u=>{const opt=document.createElement("option");opt.value=u.email;opt.textContent=u.email;usuarioSelect.appendChild(opt);});
+    function toggleSenha(){const s=document.getElementById("senha");s.type=s.type==="password"?"text":"password";}
+    function login(){const email=usuarioSelect.value;const senha=document.getElementById("senha").value;const usuario=usuarios.find(u=>u.email===email);
+      if(!usuario){Swal.fire("Erro","Selecione um usuário válido.","error");return;}
+      if(usuario.senha!==senha){Swal.fire("Erro","Senha incorreta. Tente novamente.","error");return;}
+      if(!usuario.obras||usuario.obras.length===0){Swal.fire("Atenção","Usuário não possui obra associada.","warning").then(()=>window.location.reload());return;}
+      localStorage.setItem("usuario",JSON.stringify(usuario));
+      Swal.fire("Sucesso","Login realizado com sucesso!","success").then(()=>window.location.href="solicitacao.html");}
   </script>
 </body>
 </html>
