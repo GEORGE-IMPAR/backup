@@ -1,1 +1,24 @@
-<!-- Login HTML responsivo será injetado aqui -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - ERP Ímpar</title>
+  <link href="assets/css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <div class="login-card">
+    <h2>Login</h2>
+    <label for="usuario">Usuário (E-mail):</label>
+    <select id="usuario"><option value="">Selecione o usuário...</option></select>
+    <label for="senha">Senha:</label>
+    <div class="password-wrapper">
+      <input type="password" id="senha" placeholder="Digite sua senha">
+      <span class="toggle-password">👁️</span>
+    </div>
+    <button id="btnEntrar">Entrar</button>
+  </div>
+  <script src="assets/js/script.js"></script>
+</body>
+</html>
