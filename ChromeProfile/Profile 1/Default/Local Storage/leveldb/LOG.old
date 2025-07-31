@@ -1,0 +1,44 @@
+2025/07/26-00:34:26.663 36b0 Reusing MANIFEST C:\IMPAR\ChromeProfile\Profile 1\Default\Local Storage\leveldb/MANIFEST-000001
+2025/07/26-00:34:26.678 36b0 Recovering log #68
+2025/07/26-00:34:26.679 36b0 Level-0 table #71: started
+2025/07/26-00:34:26.693 36b0 Level-0 table #71: 22881 bytes OK
+2025/07/26-00:34:26.713 36b0 Delete type=0 #68
+2025/07/26-00:36:27.495 36b0 Level-0 table #74: started
+2025/07/26-00:36:27.573 36b0 Level-0 table #74: 23957 bytes OK
+2025/07/26-00:36:27.575 36b0 Delete type=0 #72
+2025/07/26-00:39:27.485 36b0 Level-0 table #76: started
+2025/07/26-00:39:27.489 36b0 Level-0 table #76: 24546 bytes OK
+2025/07/26-00:39:27.491 36b0 Delete type=0 #73
+2025/07/26-00:39:27.491 36b0 Compacting 4@0 + 1@1 files
+2025/07/26-00:39:27.498 36b0 Generated table #77@0: 1830 keys, 125367 bytes
+2025/07/26-00:39:27.498 36b0 Compacted 4@0 + 1@1 files => 125367 bytes
+2025/07/26-00:39:27.499 36b0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/07/26-00:39:27.500 36b0 Delete type=2 #67
+2025/07/26-00:39:27.500 36b0 Delete type=2 #69
+2025/07/26-00:39:27.500 36b0 Delete type=2 #71
+2025/07/26-00:39:27.500 36b0 Delete type=2 #74
+2025/07/26-00:39:27.500 36b0 Delete type=2 #76
+2025/07/26-00:46:07.063 36b0 Level-0 table #79: started
+2025/07/26-00:46:07.068 36b0 Level-0 table #79: 22678 bytes OK
+2025/07/26-00:46:07.206 36b0 Delete type=0 #75
+2025/07/26-00:55:40.049 36b0 Level-0 table #81: started
+2025/07/26-00:55:40.054 36b0 Level-0 table #81: 28874 bytes OK
+2025/07/26-00:55:40.056 36b0 Delete type=0 #78
+2025/07/26-00:59:27.484 36b0 Level-0 table #83: started
+2025/07/26-00:59:27.489 36b0 Level-0 table #83: 25166 bytes OK
+2025/07/26-00:59:27.490 36b0 Delete type=0 #80
+2025/07/26-01:03:27.497 36b0 Level-0 table #85: started
+2025/07/26-01:03:27.503 36b0 Level-0 table #85: 25285 bytes OK
+2025/07/26-01:03:27.505 36b0 Delete type=0 #82
+2025/07/26-01:03:27.505 36b0 Compacting 4@0 + 1@1 files
+2025/07/26-01:03:27.586 36b0 Generated table #86@0: 2150 keys, 135087 bytes
+2025/07/26-01:03:27.586 36b0 Compacted 4@0 + 1@1 files => 135087 bytes
+2025/07/26-01:03:27.587 36b0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/07/26-01:03:27.588 36b0 Delete type=2 #77
+2025/07/26-01:03:27.588 36b0 Delete type=2 #79
+2025/07/26-01:03:27.588 36b0 Delete type=2 #81
+2025/07/26-01:03:27.588 36b0 Delete type=2 #83
+2025/07/26-01:03:27.589 36b0 Delete type=2 #85
+2025/07/26-01:36:52.054 36b0 Level-0 table #88: started
+2025/07/26-01:36:52.059 36b0 Level-0 table #88: 28383 bytes OK
+2025/07/26-01:36:52.062 36b0 Delete type=0 #84

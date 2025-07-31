@@ -1,0 +1,6 @@
+2025/07/25-23:38:04.550 1e40 Creating DB C:\IMPAR\ChromeProfile\Profile 1\Default\IndexedDB\https_www.youtube.com_0.indexeddb.leveldb since it was missing.
+2025/07/25-23:38:04.557 1e40 Reusing MANIFEST C:\IMPAR\ChromeProfile\Profile 1\Default\IndexedDB\https_www.youtube.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/07/25-23:40:49.732 1e40 Level-0 table #5: started
+2025/07/25-23:40:49.738 1e40 Level-0 table #5: 122865 bytes OK
+2025/07/25-23:40:49.739 1e40 Delete type=0 #3
+2025/07/25-23:40:49.739 1e40 Manual compaction at level-0 from (begin) .. (end); will stop at (end)
