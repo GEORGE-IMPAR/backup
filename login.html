@@ -24,7 +24,7 @@
 
   async function carregarUsuarios() {
     try {
-      const response = await fetch(window.location.origin + "/usuarios.json");
+      const response = await fetch("usuarios.json");
       if (!response.ok) throw new Error("Erro ao carregar usuários");
       const usuarios = await response.json();
       usuariosCache = usuarios;
@@ -44,7 +44,7 @@
 
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    document.getElementById("msgErro").innerText = ""; // limpar mensagens anteriores
+    document.getElementById("msgErro").innerText = "";
 
     const emailDigitado = document.getElementById("usuarioEmail").value.trim();
     const senha = document.getElementById("usuarioSenha").value;
@@ -56,13 +56,10 @@
     }
 
     try {
-      const response = await fetch(window.location.origin + "/obras.json");
+      const response = await fetch("obras.json");
       if (!response.ok) throw new Error("Erro ao carregar obras");
       const obras = await response.json();
-      console.log("Obras carregadas:", obras);
-
       const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
-      console.log("Obras do usuário:", obrasUsuario);
 
       if (!obrasUsuario || obrasUsuario.length === 0) {
         document.getElementById("msgErro").innerText =
@@ -73,14 +70,12 @@
         return;
       }
 
-      // Usuário válido com obras
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
       window.location.href = "solicitacao.html";
 
     } catch (err) {
       console.error("Erro ao verificar obras:", err);
-      document.getElementById("msgErro").innerText =
-        "Erro ao verificar obras. Tente novamente.";
+      document.getElementById("msgErro").innerText = "Erro ao verificar obras. Tente novamente.";
     }
   });
 

@@ -60,6 +60,13 @@
         return;
       }
       document.getElementById("usuarioInfo").innerText = `Logado como: ${usuario.Nome}`;
+    const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+    if (!obrasUsuario || obrasUsuario.length === 0) {
+      alert("Seu usuário não tem obras associadas. Voltando ao login.");
+      localStorage.removeItem("usuarioLogado");
+      window.location.href = "login.html";
+      return;
+    }
 
       const obras = await loadJSON("obras.json");
       const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
