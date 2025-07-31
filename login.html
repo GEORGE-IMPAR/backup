@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -22,3 +23,82 @@
   <script src="assets/js/script.js"></script>
 </body>
 </html>
+=======
+<script>
+  let usuariosCache = [];
+
+  async function carregarUsuarios() {
+    try {
+      const response = await fetch("usuarios.json");
+      if (!response.ok) throw new Error("Erro ao carregar usuários");
+      const usuarios = await response.json();
+      usuariosCache = usuarios;
+
+      const userSelect = document.getElementById("usuarioEmail");
+      userSelect.innerHTML = "<option value=''>Selecione o usuário...</option>";
+      usuarios
+        .sort((a, b) => a.Email.localeCompare(b.Email, 'pt-BR'))
+        .forEach(u => {
+          const opt = document.createElement("option");
+          opt.value = u.Email.trim();
+          opt.textContent = u.Email.trim();
+          userSelect.appendChild(opt);
+        });
+    } catch (err) {
+      console.error("Erro ao carregar usuários:", err);
+      document.getElementById("msgErro").innerText = "Falha ao carregar lista de usuários.";
+    }
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    document.getElementById("msgErro").innerText = "";
+
+    const emailDigitado = document.getElementById("usuarioEmail").value.trim();
+    const senha = document.getElementById("usuarioSenha").value;
+
+    const usuario = usuariosCache.find(u => u.Email === emailDigitado && u.Senha === senha);
+    if (!usuario) {
+      document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
+      return;
+    }
+
+    try {
+      const response = await fetch("obras.json");
+      if (!response.ok) throw new Error("Erro ao carregar obras");
+      const obras = await response.json();
+
+      // Filtra obras do responsável (case insensitive e tolerando variação)
+      const obrasUsuario = obras.filter(o => {
+        const obraResp = (o.responsável || o.responsavel || "").trim().toLowerCase();
+        const userResp = (usuario.responsável || usuario.responsavel || "").trim().toLowerCase();
+        return obraResp === userResp;
+      });
+
+      if (!obrasUsuario || obrasUsuario.length === 0) {
+        alert("Usuário não possui obras associadas.");
+        localStorage.clear();
+        return;
+      }
+
+      // Salva usuário e obras no localStorage
+      localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+      localStorage.setItem("obrasUsuario", JSON.stringify(obrasUsuario));
+
+      // Salva também o Centro de Custo da primeira obra
+      localStorage.setItem("centroCustoPadrao", obrasUsuario[0]["Centro de Custo"]);
+
+      console.log("DEBUG LOGIN >>> Usuário:", usuario.Nome);
+      console.log("DEBUG LOGIN >>> Obras encontradas:", obrasUsuario);
+
+      window.location.href = "solicitacao.html";
+
+    } catch (err) {
+      console.error("Erro ao verificar obras:", err);
+      document.getElementById("msgErro").innerText = "Erro ao verificar obras. Tente novamente.";
+    }
+  });
+
+  carregarUsuarios();
+</script>
+>>>>>>> cddd33b (Subindo ERP Impar completo com login, solicitação, JSONs e assets)
