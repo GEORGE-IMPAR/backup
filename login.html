@@ -17,7 +17,7 @@
 
     <button type="submit">Entrar</button>
   </form>
-  <p id="msgErro" style="color:red;"></p>
+  <p id="msgErro" style="color:red; font-weight:bold;"></p>
 
   <script>
   let usuariosCache = [];
@@ -25,6 +25,7 @@
   async function carregarUsuarios() {
     try {
       const response = await fetch(window.location.origin + "/usuarios.json");
+      if (!response.ok) throw new Error("Erro ao carregar usuários");
       const usuarios = await response.json();
       usuariosCache = usuarios;
 
@@ -37,11 +38,14 @@
       });
     } catch (err) {
       console.error("Erro ao carregar usuários:", err);
+      document.getElementById("msgErro").innerText = "Falha ao carregar lista de usuários.";
     }
   }
 
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    document.getElementById("msgErro").innerText = ""; // limpar mensagens anteriores
+
     const emailDigitado = document.getElementById("usuarioEmail").value.trim();
     const senha = document.getElementById("usuarioSenha").value;
 
@@ -53,23 +57,30 @@
 
     try {
       const response = await fetch(window.location.origin + "/obras.json");
+      if (!response.ok) throw new Error("Erro ao carregar obras");
       const obras = await response.json();
-      const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+      console.log("Obras carregadas:", obras);
 
-      if (obrasUsuario.length === 0) {
-        alert("Usuário não possui obras associadas. Contate o administrador.");
+      const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+      console.log("Obras do usuário:", obrasUsuario);
+
+      if (!obrasUsuario || obrasUsuario.length === 0) {
+        document.getElementById("msgErro").innerText =
+          "Usuário não possui obras associadas. Contate o administrador.";
         document.getElementById("usuarioEmail").value = "";
         document.getElementById("usuarioSenha").value = "";
         localStorage.removeItem("usuarioLogado");
         return;
       }
 
+      // Usuário válido com obras
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
       window.location.href = "solicitacao.html";
 
     } catch (err) {
-      alert("Erro ao verificar obras. Tente novamente.");
-      console.error(err);
+      console.error("Erro ao verificar obras:", err);
+      document.getElementById("msgErro").innerText =
+        "Erro ao verificar obras. Tente novamente.";
     }
   });
 
