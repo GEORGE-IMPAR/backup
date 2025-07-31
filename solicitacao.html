@@ -126,7 +126,25 @@
     }
 
     function exportarWord() {
-      alert("Exportação para Word ativada aqui (manter lógica existente).");
+      const relatorio = document.getElementById("relatorio").innerHTML;
+      if (!relatorio.trim()) {
+        alert("Gere a prévia antes de exportar!");
+        return;
+      }
+
+      const header = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office'
+              xmlns:w='urn:schemas-microsoft-com:office:word'
+              xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'></head><body>`;
+      const footer = "</body></html>";
+      const sourceHTML = header + relatorio + footer;
+
+      const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+      const fileDownload = document.createElement("a");
+      fileDownload.href = source;
+      fileDownload.download = "Solicitacao_Material.doc";
+      fileDownload.click();
     }
 
     document.getElementById("gerarPrevia").addEventListener("click", gerarPrevia);
