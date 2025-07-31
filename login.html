@@ -64,11 +64,9 @@
       );
 
       if (!obrasUsuario || obrasUsuario.length === 0) {
-        document.getElementById("msgErro").innerText =
-          "Usuário não possui obras associadas. Contate o administrador.";
-        document.getElementById("usuarioEmail").value = "";
-        document.getElementById("usuarioSenha").value = "";
-        localStorage.removeItem("usuarioLogado");
+        alert("Usuário não possui obras associadas. Clique em OK para voltar ao login.");
+        localStorage.clear();
+        window.location.reload();
         return;
       }
 
