@@ -11,10 +11,12 @@
 
   <form id="solicitacaoForm" onsubmit="return false;">
     <label>Obra:</label><br>
-    <select id="obraSelect" required></select><br><br>
+    <select id="obraSelect" required>
+      <option value="">Selecione uma obra...</option>
+    </select><br><br>
 
     <label>Material:</label><br>
-    <input type="text" id="material" list="materiaisList" required>
+    <input type="text" id="material" list="materiaisList" placeholder="Selecione um material..." required>
     <datalist id="materiaisList"></datalist><br><br>
 
     <label>Quantidade:</label><br>
@@ -24,10 +26,10 @@
     <input type="date" id="dataLimite" required><br><br>
 
     <label>Centro de Custo:</label><br>
-    <input type="text" id="centroCusto" readonly autocomplete="off"><br><br>
+    <input type="text" id="centroCusto" readonly placeholder="Centro de custo será definido pela obra" autocomplete="off"><br><br>
 
     <label>Local de entrega:</label><br>
-    <input type="text" id="localEntrega" list="localEntregaList" required autocomplete="off">
+    <input type="text" id="localEntrega" list="localEntregaList" placeholder="Selecione a entrega..." required autocomplete="off">
     <datalist id="localEntregaList">
       <option value="Impar">
       <option value="Cliente">
@@ -70,11 +72,7 @@
       }
 
       const obraSelect = document.getElementById("obraSelect");
-      obraSelect.innerHTML = "";
-      const blankOpt = document.createElement("option");
-      blankOpt.value = "";
-      blankOpt.textContent = "Selecione uma obra...";
-      obraSelect.appendChild(blankOpt);
+      obraSelect.innerHTML = "<option value=''>Selecione uma obra...</option>";
 
       obrasUsuario.forEach(o => {
         const opt = document.createElement("option");
@@ -137,7 +135,7 @@
               xmlns:w='urn:schemas-microsoft-com:office:word'
               xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset='utf-8'></head><body>`;
-      const footer = "</body></html>";
+      const footer = "<p><i>Relatório gerado em: " + new Date().toLocaleString("pt-BR") + "</i></p></body></html>";
       const sourceHTML = header + relatorio + footer;
 
       const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
