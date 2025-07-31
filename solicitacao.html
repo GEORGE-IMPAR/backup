@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Solicitação de Material</title>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.2.1/docx.min.js"></script>
+</head>
+<body>
+  <h2>Solicitação de Material</h2>
+  <select id="obra">
+    <option value="">Selecione uma obra</option>
+  </select>
+  <select id="entrega">
+    <option value="">Selecione a entrega</option>
+    <option value="Impar">Impar</option>
+    <option value="Cliente">Cliente</option>
+  </select>
+  <div id="materiais">
+    <div class="linha-material">
+      <input class="material" placeholder="Material">
+      <input class="quantidade" type="number" placeholder="Qtd">
+    </div>
+  </div>
+  <button type="button" id="btnEnviarSolicitacao">
+    Gerar solicitação de material e enviar por e-mail
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
