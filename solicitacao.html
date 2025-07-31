@@ -9,7 +9,7 @@
   <h2>Solicitação de Materiais</h2>
   <div id="usuarioInfo"></div>
 
-  <form id="solicitacaoForm">
+  <form id="solicitacaoForm" onsubmit="return false;">
     <label>Obra:</label><br>
     <select id="obraSelect" required></select><br><br>
 
@@ -33,7 +33,7 @@
       <option value="Cliente">
     </datalist><br><br>
 
-    <button type="submit">Gerar Prévia</button>
+    <button type="button" id="gerarPrevia">Gerar Prévia</button>
     <button type="button" id="baixarWord">Baixar Relatório em Word</button>
   </form>
 
@@ -125,15 +125,14 @@
       `;
     }
 
-    document.getElementById("solicitacaoForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      gerarPrevia();
-    });
+    function exportarWord() {
+      alert("Exportação para Word ativada aqui (manter lógica existente).");
+    }
 
+    document.getElementById("gerarPrevia").addEventListener("click", gerarPrevia);
     document.getElementById("baixarWord").addEventListener("click", () => {
-      gerarPrevia(); // garante que há prévia antes de exportar
-      // Reaproveita função existente para exportar
-      alert("Exportação para Word ativada aqui (manter a lógica já existente)");
+      gerarPrevia();
+      exportarWord();
     });
 
     initForm();
