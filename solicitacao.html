@@ -6,15 +6,75 @@
   <title>ERP Ímpar - Solicitação</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    body { font-family: 'Roboto', sans-serif; background: linear-gradient(135deg, #1f3b77, #4a69bd); margin: 0; padding: 20px; display: flex; justify-content: center; }
-    .container { background: white; width: 100%; max-width: 600px; padding: 20px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
-    h2 { text-align: center; color: #1f3b77; margin-bottom: 20px; }
-    label { font-weight: 600; display: block; margin-top: 10px; }
-    input, select, button { width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; border: 1px solid #ccc; }
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
-    .btn-remover { background: none; border: none; color: red; cursor: pointer; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #1f3b77, #4a69bd);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    h2 {
+      text-align: center;
+      color: #1f3b77;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 10px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    input[readonly] {
+      background: #f0f0f0;
+      cursor: not-allowed;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    .btn-remover {
+      background: none;
+      border: none;
+      color: red;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #btnExcel {
+      background: linear-gradient(135deg, #1f3b77, #4a69bd);
+      color: white;
+      font-weight: bold;
+      border: none;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    #btnExcel:hover {
+      background: linear-gradient(135deg, #152a55, #3a57a3);
+    }
   </style>
 </head>
 <body>
@@ -24,27 +84,27 @@
     <p><strong>E-mail:</strong> <span id="emailUsuario"></span></p>
 
     <label for="obra">Obra</label>
-    <select id="obra" required></select>
+    <select id="obra" required>
+      <option value="" disabled selected>Selecione a obra...</option>
+    </select>
 
     <label for="centroCusto">Centro de Custo</label>
     <input type="text" id="centroCusto" readonly>
 
     <label for="localEntrega">Local de Entrega</label>
     <select id="localEntrega" required>
-      <option value="" disabled selected>Selecione a entrega...</option>
-      <option value="Depósito Central">Depósito Central</option>
-      <option value="Obra">Entrega na Obra</option>
-    </select>
-
-    <label for="dataEntrega">Prazo Definido Por</label>
-    <select id="dataEntrega" required>
       <option value="" disabled selected>Selecione...</option>
       <option value="Impar">Ímpar</option>
       <option value="Cliente">Cliente</option>
     </select>
 
+    <label for="prazoEntrega">Prazo Limite de Entrega</label>
+    <input type="date" id="prazoEntrega" required>
+
     <label for="material">Material</label>
-    <select id="material" required></select>
+    <select id="material" required>
+      <option value="" disabled selected>Selecione o material...</option>
+    </select>
 
     <label for="quantidade">Quantidade</label>
     <input type="number" id="quantidade" placeholder="Digite a quantidade" required>
@@ -52,11 +112,13 @@
     <button type="button" onclick="adicionarMaterial()">Adicionar Material</button>
 
     <table id="tabelaMateriais">
-      <thead><tr><th>Material</th><th>UND</th><th>Qtd</th><th>Ação</th></tr></thead>
+      <thead>
+        <tr><th>Material</th><th>UND</th><th>Qtd</th><th>Ação</th></tr>
+      </thead>
       <tbody></tbody>
     </table>
 
-    <button id="btnExcel">📊 Baixar Relatório Excel</button>
+    <button id="btnExcel">Baixar Relatório em Excel</button>
   </div>
 
   <script>
@@ -115,6 +177,54 @@
       document.querySelector("#tabelaMateriais tbody").insertAdjacentHTML("beforeend", linha);
       document.getElementById("quantidade").value = "";
     }
+
+    document.getElementById("btnExcel").addEventListener("click", () => {
+      const usuario = JSON.parse(localStorage.getItem("usuario"));
+      const obraSel = document.getElementById("obra");
+      const obra = obraSel.value;
+      const centroCusto = document.getElementById("centroCusto").value;
+      const localEntrega = document.getElementById("localEntrega").value;
+      const prazoEntrega = document.getElementById("prazoEntrega").value;
+      const hoje = new Date();
+      const dataFormatada = hoje.toLocaleDateString("pt-BR");
+
+      const materiaisLista = [];
+      document.querySelectorAll("#tabelaMateriais tbody tr").forEach(row => {
+        const cols = row.querySelectorAll("td");
+        materiaisLista.push({
+          Material: cols[0].innerText,
+          UND: cols[1].innerText,
+          Quantidade: cols[2].innerText
+        });
+      });
+
+      if (!obra || !localEntrega || !prazoEntrega || materiaisLista.length === 0) {
+        Swal.fire('Atenção', 'Preencha todos os campos e adicione materiais.', 'warning');
+        return;
+      }
+
+      const dadosCabecalho = [
+        ["Solicitante", usuario.nome],
+        ["Email", usuario.email],
+        ["Obra", obra],
+        ["Centro de Custo", centroCusto],
+        ["Local de Entrega", localEntrega],
+        ["Prazo Limite de Entrega", prazoEntrega],
+        ["Data da Geração", dataFormatada]
+      ];
+
+      const wsCabecalho = XLSX.utils.aoa_to_sheet(dadosCabecalho);
+      XLSX.utils.sheet_add_json(wsCabecalho, materiaisLista, { origin: "A10", skipHeader: false });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, wsCabecalho, "Solicitação");
+
+      let seq = localStorage.getItem("seqExcel") || 1;
+      const nomeArquivo = `${obra}-${usuario.responsavel}-${hoje.getFullYear()}-${hoje.getMonth()+1}-${hoje.getDate()}-${seq}.xlsx`;
+      localStorage.setItem("seqExcel", Number(seq) + 1);
+
+      XLSX.writeFile(wb, nomeArquivo);
+    });
   </script>
 </body>
 </html>
