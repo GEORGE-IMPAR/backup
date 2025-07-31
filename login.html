@@ -25,7 +25,6 @@
   async function carregarUsuarios() {
     try {
       const response = await fetch(window.location.origin + "/usuarios.json");
-      if (!response.ok) throw new Error("Erro HTTP: " + response.status);
       const usuarios = await response.json();
       usuariosCache = usuarios;
 
@@ -36,24 +35,35 @@
         opt.value = u.Email.trim();
         datalist.appendChild(opt);
       });
-
-      console.log("Usuários carregados:", usuarios.map(u => u.Email));
     } catch (err) {
-      console.error("Falha ao carregar usuários:", err);
+      console.error("Erro ao carregar usuários:", err);
     }
   }
 
-  document.getElementById("loginForm").addEventListener("submit", (e) => {
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const emailDigitado = document.getElementById("usuarioEmail").value.trim();
     const senha = document.getElementById("usuarioSenha").value;
 
     const usuario = usuariosCache.find(u => u.Email === emailDigitado && u.Senha === senha);
-    if (usuario) {
+    if (!usuario) {
+      document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
+      return;
+    }
+
+    try {
+      const obras = await fetch(window.location.origin + "/obras.json").then(r => r.json());
+      const obrasUsuario = obras.filter(o => o.responsável === usuario.responsável);
+      if (obrasUsuario.length === 0) {
+        alert("Usuário não possui obras associadas. Contate o administrador.");
+        document.getElementById("usuarioEmail").value = "";
+        document.getElementById("usuarioSenha").value = "";
+        return;
+      }
       localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
       window.location.href = "solicitacao.html";
-    } else {
-      document.getElementById("msgErro").innerText = "Email ou senha inválidos!";
+    } catch (err) {
+      alert("Erro ao carregar obras. Tente novamente.");
     }
   });
 
