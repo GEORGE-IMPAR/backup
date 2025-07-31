@@ -9,8 +9,8 @@
   <h2>Login - ERP Impar</h2>
   <form id="loginForm" autocomplete="off">
     <label>Email:</label><br>
-    <select id="usuarioEmail" required>
-      <option value="">Selecione um usuário...</option>
+    <select id="usuarioEmail" required autocomplete="off" onkeydown="return false;" onkeypress="return false;">
+      <option value="">Selecione o usuário...</option>
     </select><br><br>
 
     <label>Senha:</label><br>
@@ -31,13 +31,15 @@
       usuariosCache = usuarios;
 
       const userSelect = document.getElementById("usuarioEmail");
-      userSelect.innerHTML = "<option value=''>Selecione um usuário...</option>";
-      usuarios.forEach(u => {
-        const opt = document.createElement("option");
-        opt.value = u.Email.trim();
-        opt.textContent = u.Email.trim();
-        userSelect.appendChild(opt);
-      });
+      userSelect.innerHTML = "<option value=''>Selecione o usuário...</option>";
+      usuarios
+        .sort((a, b) => a.Email.localeCompare(b.Email, 'pt-BR'))
+        .forEach(u => {
+          const opt = document.createElement("option");
+          opt.value = u.Email.trim();
+          opt.textContent = u.Email.trim();
+          userSelect.appendChild(opt);
+        });
     } catch (err) {
       console.error("Erro ao carregar usuários:", err);
       document.getElementById("msgErro").innerText = "Falha ao carregar lista de usuários.";
