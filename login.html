@@ -49,6 +49,10 @@
       transform: translateY(-50%);
       cursor: pointer;
       font-size: 18px;
+      color: #1e3c72;
+    }
+    .toggle-password:hover {
+      color: #0d1b2a;
     }
   </style>
 </head>
@@ -56,7 +60,7 @@
   <div class="login-card">
     <h3 class="mb-4">Login</h3>
     <div class="mb-3 text-start">
-      <label for="usuario" class="form-label">Usuário:</label>
+      <label for="usuario" class="form-label">Usuário (e-mail):</label>
       <select id="usuario" class="form-control">
         <option value="">Selecione o usuário...</option>
       </select>
@@ -69,18 +73,13 @@
     <button type="button" id="entrarBtn" class="btn btn-login">Entrar</button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
   <script>
-    emailjs.init("WddODLBw11FUrjP-q"); // Public Key
-
     document.addEventListener("DOMContentLoaded", () => {
       const usuarioSelect = document.getElementById("usuario");
       const senhaInput = document.getElementById("senha");
       const btnEntrar = document.getElementById("entrarBtn");
 
-      console.log("🔄 Página carregada, iniciando login.js");
-
-      // Carregar usuários
+      // Carregar usuários do JSON
       fetch("usuarios.json")
         .then(res => res.json())
         .then(usuarios => {
@@ -91,9 +90,8 @@
             usuarioSelect.appendChild(option);
           });
 
+          // Clique no botão Entrar
           btnEntrar.addEventListener("click", () => {
-            console.log("🟦 Clique detectado no botão Entrar");
-
             const email = usuarioSelect.value;
             const senha = senhaInput.value;
 
@@ -109,33 +107,31 @@
               return;
             }
 
-            console.log("✅ Usuário autenticado:", usuario.email);
-
-            // Verificar se usuário tem obra associada
+            // Verificar obra associada
             fetch("obras.json")
               .then(res => res.json())
               .then(obras => {
                 const obrasUsuario = obras.filter(o => o.responsavel === usuario.email);
 
                 if (obrasUsuario.length === 0) {
-                  Swal.fire("Aviso", "Este usuário não tem obra associada!", "warning");
+                  Swal.fire("Aviso", "Este usuário não tem obra associada!", "warning")
+                    .then(() => location.reload());
                   return;
                 }
 
-                console.log("🏗️ Obras encontradas:", obrasUsuario.length);
-
+                // Guardar usuário logado
                 sessionStorage.setItem("usuarioLogado", JSON.stringify(usuario));
                 window.location.href = "solicitacao.html";
               })
               .catch(err => {
-                console.error("Erro ao carregar obras.json:", err);
-                Swal.fire("Erro", "Falha ao carregar obras.", "error");
+                Swal.fire("Erro", "Falha ao carregar as obras.", "error");
+                console.error("Erro obras.json:", err);
               });
           });
         })
         .catch(err => {
-          console.error("Erro ao carregar usuarios.json:", err);
-          Swal.fire("Erro", "Falha ao carregar usuários.", "error");
+          Swal.fire("Erro", "Falha ao carregar os usuários.", "error");
+          console.error("Erro usuarios.json:", err);
         });
 
       // Alternar visibilidade da senha
