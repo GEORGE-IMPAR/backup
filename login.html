@@ -12,10 +12,12 @@
     .login-container { background: white; width: 95%; max-width: 400px; padding: 30px;
       border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
     h2 { text-align: center; color: #1f3b77; margin-bottom: 25px; }
-    select, input { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
-    .password-container { position: relative; }
+    select, input { width: 100%; padding: 12px; margin-bottom: 15px;
+      border-radius: 8px; border: 1px solid #ccc; font-size: 15px; box-sizing: border-box; }
+    .password-container { position: relative; display: flex; align-items: center; }
     .password-container input { padding-right: 40px; }
-    .toggle-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; }
+    .toggle-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; font-size: 18px; color: #666; }
     button { width: 100%; padding: 12px; background: linear-gradient(135deg, #1f3b77, #4a69bd);
       color: white; font-weight: bold; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
   </style>
@@ -40,7 +42,10 @@
   <script>
     let usuarios = [];
     fetch("usuarios.json")
-      .then(resp => resp.json())
+      .then(resp => {
+        if (!resp.ok) throw new Error("Erro ao carregar usuarios.json");
+        return resp.json();
+      })
       .then(data => {
         usuarios = data;
         const selectUsuario = document.getElementById("usuario");
@@ -50,6 +55,9 @@
           opt.textContent = u.nome;
           selectUsuario.appendChild(opt);
         });
+      })
+      .catch(err => {
+        Swal.fire('Erro', 'Não foi possível carregar a lista de usuários.', 'error');
       });
 
     document.querySelector("#togglePassword").addEventListener("click", () => {
@@ -75,9 +83,21 @@
         return;
       }
 
-      localStorage.setItem("usuario", JSON.stringify(usuario));
-      Swal.fire('Sucesso', 'Login realizado!', 'success')
-        .then(() => window.location.href = "solicitacao.html");
+      fetch("obras.json")
+        .then(resp => resp.json())
+        .then(obras => {
+          const obrasUsuario = obras.filter(o => o.responsavel === usuario.responsavel);
+          if (obrasUsuario.length === 0) {
+            Swal.fire('Erro', 'Você não possui nenhuma obra associada.', 'error')
+              .then(() => location.reload());
+            return;
+          }
+
+          usuario.obras = obrasUsuario;
+          localStorage.setItem("usuario", JSON.stringify(usuario));
+          Swal.fire('Sucesso', 'Login realizado!', 'success')
+            .then(() => window.location.href = "solicitacao.html");
+        });
     });
   </script>
 </body>
